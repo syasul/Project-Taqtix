@@ -245,6 +245,7 @@ export class TicketsService {
             order: {
               include: {
                 buyer: true,
+                payment: true,
               },
             },
             ticketCategory: true,
@@ -255,6 +256,9 @@ export class TicketsService {
             organizer: {
               select: {
                 name: true,
+                slug: true,
+                logoUrl: true,
+                contactEmail: true,
               },
             },
           },
@@ -266,20 +270,38 @@ export class TicketsService {
       throw new NotFoundException('Tiket tidak ditemukan');
     }
 
+    const order = ticket.orderItem.order;
+
     return {
       ticketId: ticket.id,
       ticketStatus: ticket.status,
       ticketCategory: ticket.orderItem.ticketCategory.name,
+      unitPrice: ticket.orderItem.unitPrice ?? ticket.orderItem.ticketCategory.price,
+      qty: ticket.orderItem.qty,
+      seatNumber: ticket.seatNumber || null,
       buyerName: ticket.attendeeName || ticket.orderItem.attendeeName,
       attendeeName: ticket.attendeeName || ticket.orderItem.attendeeName,
       attendeeGender: ticket.attendeeGender || null,
       buyerEmail: ticket.orderItem.attendeeEmail,
+      buyerPhone: ticket.orderItem.attendeePhone || null,
+      orderId: order.id,
+      orderStatus: order.status,
+      orderTotalAmount: order.totalAmount,
+      orderDiscountAmount: order.discountAmount || 0,
+      orderInternetFee: order.internetFee || 0,
+      orderCreatedAt: order.createdAt,
+      paymentProvider: order.payment?.provider || null,
+      paymentPaidAt: order.payment?.paidAt || order.updatedAt,
       eventTitle: ticket.event.title,
+      eventSlug: ticket.event.slug,
+      eventBannerUrl: ticket.event.bannerUrl || null,
       eventLocation: ticket.event.location,
       eventStartDate: ticket.event.startDate,
       eventEndDate: ticket.event.endDate,
       isDateTba: ticket.event.isDateTba,
       organizerName: ticket.event.organizer.name,
+      organizerSlug: ticket.event.organizer.slug,
+      organizerEmail: ticket.event.organizer.contactEmail || null,
       signedQrPayload: ticket.qrPayload,
       transferCount: ticket.transferCount,
       allowTicketTransfer: ticket.event.allowTicketTransfer,

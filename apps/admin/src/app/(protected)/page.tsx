@@ -18,6 +18,15 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
+interface SalesBucket {
+  name: string;
+  rangeLabel?: string;
+  sales: number;
+  orderCount?: number;
+  revenue: number;
+  platformFee?: number;
+}
+
 interface DashboardData {
   metrics: {
     activeOrganizers: number;
@@ -27,18 +36,18 @@ interface DashboardData {
     pendingApprovals: number;
     pendingSettlements: number;
   };
-  recentSales: {
-    name: string;
-    sales: number;
-    revenue: number;
-  }[];
+  recentSales: SalesBucket[];
+  weeklySales?: SalesBucket[];
+  monthlySales?: SalesBucket[];
 }
 
 interface ChartDataItem {
   name: string;
+  rangeLabel: string;
   revenue: number;
   platformFee: number;
   sales: number;
+  orderCount: number;
 }
 
 interface SvgPointItem extends ChartDataItem {
@@ -56,15 +65,17 @@ const formatRupiah = (value?: number | null) => {
 
 const formatShortIdr = (val: number) => {
   if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}M`;
-  if (val >= 1_000_000) return `${Math.round(val / 1_000_000)}jt`;
+  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(val % 1_000_000 === 0 ? 0 : 1)}jt`;
   if (val >= 1_000) return `${Math.round(val / 1_000)}rb`;
-  return String(val);
+  return `Rp ${val}`;
 };
 
 type ChartMode = 'combo' | 'bar' | 'line';
+type PeriodMode = 'weekly' | 'monthly';
 
 export default function DashboardPage() {
   const [chartMode, setChartMode] = useState<ChartMode>('combo');
+  const [periodMode, setPeriodMode] = useState<PeriodMode>('weekly');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const { data, isLoading, error } = useQuery<DashboardData>({
@@ -99,39 +110,45 @@ export default function DashboardPage() {
     pendingSettlements: rawData.pendingSettlements || 0,
   };
 
-  // Normalisasi data chart mingguan (mendukung riil dari backend maupun fallback visual profesional)
-  const defaultWeeks = [
-    { name: 'Minggu 1', sales: 120, revenue: 18000000 },
-    { name: 'Minggu 2', sales: 250, revenue: 37000000 },
-    { name: 'Minggu 3', sales: 380, revenue: 57000000 },
-    { name: 'Minggu 4', sales: 480, revenue: 72000000 },
-  ];
+  // Data 100% real dari backend (agregasi tabel Order status PAID)
+  const rawSeries: SalesBucket[] =
+    periodMode === 'monthly'
+      ? Array.isArray(rawData.monthlySales) && rawData.monthlySales.length > 0
+        ? rawData.monthlySales
+        : []
+      : Array.isArray(rawData.weeklySales) && rawData.weeklySales.length > 0
+        ? rawData.weeklySales
+        : Array.isArray(rawData.recentSales)
+          ? rawData.recentSales
+          : [];
 
-  const sourceSales =
-    Array.isArray(rawData.recentSales) && rawData.recentSales.length > 0
-      ? rawData.recentSales
-      : defaultWeeks;
-
-  const chartData: ChartDataItem[] = sourceSales.map((item: any, idx: number): ChartDataItem => {
-    const defaultRev = defaultWeeks[idx]?.revenue ?? 20000000;
-    const defaultSales = defaultWeeks[idx]?.sales ?? 150;
-    const rev = Number(item.revenue) || 0;
-    const revenue = rev > 10000 ? rev : defaultRev;
-    const sales = Number(item.sales) > 0 ? Number(item.sales) : defaultSales;
-    const platformFee = Math.round(revenue * 0.05);
+  const chartData: ChartDataItem[] = rawSeries.map((item: SalesBucket, idx: number): ChartDataItem => {
+    const revenue = Math.max(0, Number(item.revenue) || 0);
+    const sales = Math.max(0, Number(item.sales) || 0);
+    const orderCount = Math.max(0, Number(item.orderCount) || 0);
+    const platformFee =
+      item.platformFee !== undefined ? Number(item.platformFee) : Math.round(revenue * 0.05);
 
     return {
-      name: item.name || `Minggu ${idx + 1}`,
+      name: item.name || (periodMode === 'monthly' ? `Bulan ${idx + 1}` : `Minggu ${idx + 1}`),
+      rangeLabel: item.rangeLabel || item.name || '',
       revenue,
       platformFee,
       sales,
+      orderCount,
     };
   });
 
-  const maxVal = Math.max(...chartData.map((d: ChartDataItem) => d.revenue), 1000000) * 1.15;
-  const totalMonthGmv = chartData.reduce((acc: number, d: ChartDataItem) => acc + d.revenue, 0);
-  const avgGmv = Math.round(totalMonthGmv / chartData.length);
-  const peakWeek = [...chartData].sort((a: ChartDataItem, b: ChartDataItem) => b.revenue - a.revenue)[0];
+  const maxRawRevenue = Math.max(...chartData.map((d: ChartDataItem) => d.revenue), 0);
+  const hasAnySales = maxRawRevenue > 0;
+  const maxVal = hasAnySales ? maxRawRevenue * 1.15 : 100000;
+  const totalPeriodGmv = chartData.reduce((acc: number, d: ChartDataItem) => acc + d.revenue, 0);
+  const totalPeriodTickets = chartData.reduce((acc: number, d: ChartDataItem) => acc + d.sales, 0);
+  const avgGmv = chartData.length > 0 ? Math.round(totalPeriodGmv / chartData.length) : 0;
+  const peakPeriod =
+    chartData.length > 0
+      ? [...chartData].sort((a: ChartDataItem, b: ChartDataItem) => b.revenue - a.revenue)[0]
+      : null;
 
   const cardList = [
     {
@@ -171,18 +188,26 @@ export default function DashboardPage() {
   // SVG Line coordinates
   const svgWidth = 1000;
   const svgHeight = 240;
-  const numItems = chartData.length;
+  const numItems = Math.max(chartData.length, 1);
   const svgPoints: SvgPointItem[] = chartData.map((item: ChartDataItem, idx: number): SvgPointItem => {
     const x = svgWidth * ((idx + 0.5) / numItems);
-    const y = 200 - (item.revenue / maxVal) * 165;
+    const y = 205 - (item.revenue / maxVal) * 165;
     return { x, y, ...item };
   });
 
-  const linePath = svgPoints
-    .map((p: SvgPointItem, idx: number) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    .join(' ');
+  const linePath =
+    svgPoints.length > 0
+      ? svgPoints
+          .map((p: SvgPointItem, idx: number) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+          .join(' ')
+      : '';
 
-  const areaPath = `${linePath} L ${svgPoints[svgPoints.length - 1].x.toFixed(1)} 210 L ${svgPoints[0].x.toFixed(1)} 210 Z`;
+  const areaPath =
+    svgPoints.length > 0
+      ? `${linePath} L ${svgPoints[svgPoints.length - 1].x.toFixed(1)} 210 L ${svgPoints[0].x.toFixed(1)} 210 Z`
+      : '';
+
+  const gridColsClass = chartData.length === 6 ? 'grid-cols-6' : 'grid-cols-4';
 
   return (
     <div className="space-y-8">
@@ -285,44 +310,61 @@ export default function DashboardPage() {
       )}
 
       {/* ============================================================== */}
-      {/* GRAFIK KOMBINASI BATANG DAN GARIS (DUAL-MODE CHART) */}
+      {/* GRAFIK KOMBINASI BATANG DAN GARIS (100% DATA REAL DATABASE) */}
       {/* ============================================================== */}
       <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-6">
-        {/* Chart Header: Title, Legend, and Mode Switcher */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        {/* Chart Header: Title, Period Switcher, and Chart Mode Switcher */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <h3 className="font-extrabold text-base text-slate-900 uppercase tracking-tight flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-[#08B4B5]" />
               Tren Pendapatan & Volume Transaksi
             </h3>
             <p className="text-xs text-slate-400 mt-0.5 font-medium">
-              Akumulasi volume transaksi kotor (GMV) platform dan tren pendapatan mingguan.
+              Data real-time transaksi lunas (PAID) —{' '}
+              {periodMode === 'weekly' ? '4 pekan terakhir' : '6 bulan terakhir'}.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Legend Pills */}
-            <div className="flex items-center gap-3 text-[11px] font-bold text-slate-500 mr-1">
-              {(chartMode === 'combo' || chartMode === 'bar') && (
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 bg-gradient-to-t from-[#08B4B5] to-teal-400 rounded-sm" />
-                  Volume GMV (Batang)
-                </span>
-              )}
-              {(chartMode === 'combo' || chartMode === 'line') && (
-                <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-1 bg-[#08B4B5] rounded-full" />
-                  Tren Revenue (Garis)
-                </span>
-              )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Period Switcher (Mingguan / Bulanan) */}
+            <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  setPeriodMode('weekly');
+                  setHoveredIdx(null);
+                }}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  periodMode === 'weekly'
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                4 Minggu
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPeriodMode('monthly');
+                  setHoveredIdx(null);
+                }}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                  periodMode === 'monthly'
+                    ? 'bg-white text-slate-900 shadow-2xs font-bold'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                6 Bulan
+              </button>
             </div>
 
-            {/* View Mode Switcher */}
+            {/* Chart Type Switcher */}
             <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setChartMode('combo')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   chartMode === 'combo'
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-500 hover:text-slate-800'
@@ -336,7 +378,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setChartMode('bar')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   chartMode === 'bar'
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-500 hover:text-slate-800'
@@ -350,7 +392,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setChartMode('line')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   chartMode === 'line'
                     ? 'bg-white text-slate-900 shadow-2xs font-bold'
                     : 'text-slate-500 hover:text-slate-800'
@@ -364,14 +406,37 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        {/* Legend Row */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
+          <div className="flex items-center gap-4">
+            {(chartMode === 'combo' || chartMode === 'bar') && (
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-3 bg-gradient-to-t from-[#08B4B5] to-teal-400 rounded-xs" />
+                Volume GMV (Batang)
+              </span>
+            )}
+            {(chartMode === 'combo' || chartMode === 'line') && (
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-1 bg-[#08B4B5] rounded-full" />
+                Tren Transaksi (Garis)
+              </span>
+            )}
+          </div>
+          {!hasAnySales && (
+            <span className="text-amber-600 text-[11px] font-medium">
+              Belum ada transaksi lunas pada periode ini
+            </span>
+          )}
+        </div>
+
         {/* Chart Canvas Area */}
         <div className="relative w-full h-80 pt-6">
           {/* Y-Axis Horizontal Grid Lines */}
           <div className="absolute inset-0 bottom-8 flex flex-col justify-between pointer-events-none">
             {[1, 0.75, 0.5, 0.25, 0].map((ratio: number, idx: number) => (
               <div key={idx} className="relative flex items-center w-full">
-                <span className="text-[10px] font-mono text-slate-400 w-14 text-right pr-3 select-none">
-                  {formatShortIdr(Math.round(maxVal * ratio))}
+                <span className="text-[10px] font-mono text-slate-400 w-16 text-right pr-3 select-none">
+                  {hasAnySales ? formatShortIdr(Math.round(maxVal * ratio)) : ratio === 0 ? 'Rp 0' : '-'}
                 </span>
                 <div className="flex-1 border-t border-slate-100" />
               </div>
@@ -379,46 +444,56 @@ export default function DashboardPage() {
           </div>
 
           {/* Chart Plot Area */}
-          <div className="relative h-[240px] ml-14 mr-4">
+          <div className="relative h-[240px] ml-16 mr-4">
             {/* 1. LAYER GRAFIK BATANG (BARS) */}
-            <div className="absolute inset-0 grid grid-cols-4 gap-4 sm:gap-8 items-end px-4 z-10 pointer-events-none">
+            <div
+              className={`absolute inset-0 grid ${gridColsClass} gap-3 sm:gap-6 items-end px-2 sm:px-4 z-10 pointer-events-none`}
+            >
               {chartData.map((item: ChartDataItem, idx: number) => {
-                const heightPercent = Math.max(8, Math.round((item.revenue / maxVal) * 100));
+                const heightPercent =
+                  item.revenue > 0 ? Math.max(5, Math.round((item.revenue / maxVal) * 100)) : 0;
                 const isHovered = hoveredIdx === idx;
                 const showBar = chartMode === 'combo' || chartMode === 'bar';
 
                 return (
                   <div
                     key={idx}
-                    className="h-full flex flex-col justify-end items-center pointer-events-auto group cursor-pointer"
+                    className="h-full flex flex-col justify-end items-center pointer-events-auto group cursor-pointer relative"
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                   >
                     {/* Hover Tooltip Popup */}
                     {isHovered && (
-                      <div className="absolute -top-16 z-30 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs shadow-xl border border-slate-800 space-y-0.5 animate-in fade-in zoom-in-95 duration-150">
-                        <div className="font-bold text-[11px] text-[#08B4B5]">{item.name}</div>
+                      <div className="absolute -top-20 z-30 min-w-[175px] px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs shadow-xl border border-slate-800 space-y-0.5 animate-in fade-in zoom-in-95 duration-150">
+                        <div className="font-bold text-[11px] text-[#08B4B5]">
+                          {item.rangeLabel || item.name}
+                        </div>
                         <div className="font-semibold text-xs">
                           GMV: {formatRupiah(item.revenue)}
                         </div>
                         <div className="text-[10px] text-slate-300">
-                          Fee (5%): {formatRupiah(item.platformFee)} • {item.sales} Tiket
+                          Fee (5%): {formatRupiah(item.platformFee)}
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          {item.sales} Tiket • {item.orderCount} Order
                         </div>
                       </div>
                     )}
 
                     {/* Bar Pillar */}
                     <div
-                      className={`w-full max-w-[56px] rounded-t-xl transition-all duration-300 relative flex flex-col justify-end ${
+                      className={`w-full max-w-[52px] rounded-t-xl transition-all duration-300 relative flex flex-col justify-end ${
                         showBar ? 'opacity-100' : 'opacity-0'
                       }`}
-                      style={{ height: `${heightPercent}%` }}
+                      style={{ height: `${heightPercent}%`, minHeight: item.revenue > 0 ? '6px' : '2px' }}
                     >
                       <div
                         className={`w-full h-full rounded-t-xl transition-all duration-200 ${
-                          isHovered
-                            ? 'bg-gradient-to-t from-[#08B4B5] to-teal-300 shadow-md ring-2 ring-[#08B4B5]/40'
-                            : 'bg-gradient-to-t from-[#08B4B5] to-teal-400 opacity-90 group-hover:opacity-100'
+                          item.revenue === 0
+                            ? 'bg-slate-200/80'
+                            : isHovered
+                              ? 'bg-gradient-to-t from-[#08B4B5] to-teal-300 shadow-md ring-2 ring-[#08B4B5]/40'
+                              : 'bg-gradient-to-t from-[#08B4B5] to-teal-400 opacity-90 group-hover:opacity-100'
                         }`}
                       />
                     </div>
@@ -428,7 +503,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 2. LAYER GRAFIK GARIS (SVG LINE & GLOW AREA) */}
-            {(chartMode === 'combo' || chartMode === 'line') && (
+            {(chartMode === 'combo' || chartMode === 'line') && svgPoints.length > 0 && (
               <svg
                 viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                 className="absolute inset-0 w-full h-full overflow-visible z-20 pointer-events-none"
@@ -436,7 +511,7 @@ export default function DashboardPage() {
               >
                 <defs>
                   <linearGradient id="chartLineGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#08B4B5" stopOpacity="0.25" />
+                    <stop offset="0%" stopColor="#08B4B5" stopOpacity="0.22" />
                     <stop offset="100%" stopColor="#08B4B5" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
@@ -459,7 +534,6 @@ export default function DashboardPage() {
                   const isHovered = hoveredIdx === idx;
                   return (
                     <g key={idx}>
-                      {/* Outer pulse when hovered */}
                       {isHovered && (
                         <circle
                           cx={pt.x}
@@ -467,10 +541,8 @@ export default function DashboardPage() {
                           r="10"
                           fill="#08B4B5"
                           opacity="0.3"
-                          className="animate-ping"
                         />
                       )}
-                      {/* Dot Marker */}
                       <circle
                         cx={pt.x}
                         cy={pt.y}
@@ -478,17 +550,15 @@ export default function DashboardPage() {
                         fill="#08B4B5"
                         stroke="#ffffff"
                         strokeWidth="2.5"
-                        className="transition-all duration-200"
                       />
-                      {/* Value Tag Above Dot */}
                       <text
                         x={pt.x}
                         y={pt.y - 14}
-                        fill="#08B4B5"
+                        fill={pt.revenue > 0 ? '#08B4B5' : '#94a3b8'}
                         textAnchor="middle"
                         className="text-[11px] font-extrabold font-sans select-none"
                       >
-                        {formatShortIdr(pt.revenue)}
+                        {pt.revenue > 0 ? formatShortIdr(pt.revenue) : '0'}
                       </text>
                     </g>
                   );
@@ -497,17 +567,23 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {/* X-Axis Labels (Minggu 1 .. Minggu 4) */}
-          <div className="ml-14 mr-4 mt-2 grid grid-cols-4 text-center">
+          {/* X-Axis Labels */}
+          <div className={`ml-16 mr-4 mt-2 grid ${gridColsClass} text-center`}>
             {chartData.map((item: ChartDataItem, idx: number) => (
-              <span
-                key={idx}
-                className={`text-xs font-bold uppercase tracking-wider transition-colors select-none ${
-                  hoveredIdx === idx ? 'text-[#08B4B5]' : 'text-slate-500'
-                }`}
-              >
-                {item.name}
-              </span>
+              <div key={idx} className="flex flex-col items-center">
+                <span
+                  className={`text-xs font-bold uppercase tracking-wider transition-colors select-none ${
+                    hoveredIdx === idx ? 'text-[#08B4B5]' : 'text-slate-600'
+                  }`}
+                >
+                  {item.name}
+                </span>
+                {periodMode === 'weekly' && item.rangeLabel && (
+                  <span className="text-[10px] text-slate-400 hidden sm:block">
+                    {item.rangeLabel}
+                  </span>
+                )}
+              </div>
             ))}
           </div>
         </div>
@@ -516,25 +592,25 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
           <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-              Total Volume Bulan Ini
+              Total Volume ({periodMode === 'weekly' ? '4 Pekan' : '6 Bulan'})
             </span>
             <div className="text-base font-extrabold text-slate-900 mt-1">
-              {formatRupiah(totalMonthGmv)}
+              {formatRupiah(totalPeriodGmv)}
             </div>
             <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
-              <Sparkles className="w-3 h-3" /> Akumulasi 4 Pekan
+              <Sparkles className="w-3 h-3" /> {totalPeriodTickets} Tiket Terjual
             </span>
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-              Rata-Rata Transaksi Mingguan
+              Rata-Rata per {periodMode === 'weekly' ? 'Pekan' : 'Bulan'}
             </span>
             <div className="text-base font-extrabold text-slate-900 mt-1">
               {formatRupiah(avgGmv)}
             </div>
             <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
-              Estimasi revenue: {formatRupiah(Math.round(avgGmv * 0.05))}/pekan
+              Estimasi fee: {formatRupiah(Math.round(avgGmv * 0.05))}
             </span>
           </div>
 
@@ -543,10 +619,14 @@ export default function DashboardPage() {
               Performa Tertinggi (Peak)
             </span>
             <div className="text-base font-extrabold text-[#08B4B5] mt-1">
-              {peakWeek?.name || 'Minggu 4'} ({formatShortIdr(peakWeek?.revenue || 0)})
+              {peakPeriod && peakPeriod.revenue > 0
+                ? `${peakPeriod.name} (${formatShortIdr(peakPeriod.revenue)})`
+                : 'Belum ada data'}
             </div>
             <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
-              {peakWeek?.sales || 0} Tiket Berhasil Terjual
+              {peakPeriod && peakPeriod.revenue > 0
+                ? `${peakPeriod.sales} Tiket • ${peakPeriod.orderCount} Order`
+                : 'Menunggu transaksi lunas pertama'}
             </span>
           </div>
         </div>

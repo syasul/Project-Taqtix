@@ -529,7 +529,13 @@ export class AdminService {
       this.prisma.event.count({ where: { status: 'PUBLISHED' } }),
       this.prisma.order.findMany({
         where: { status: 'PAID' },
-        select: { totalAmount: true },
+        select: {
+          totalAmount: true,
+          createdAt: true,
+          orderItems: {
+            select: { qty: true },
+          },
+        },
       }),
     ]);
 
@@ -555,16 +561,96 @@ export class AdminService {
       pendingSettlements,
     };
 
-    const recentSales = [
-      { name: 'Minggu 1', sales: 120, revenue: Math.round(totalRevenue * 0.15) },
-      { name: 'Minggu 2', sales: 250, revenue: Math.round(totalRevenue * 0.25) },
-      { name: 'Minggu 3', sales: 380, revenue: Math.round(totalRevenue * 0.35) },
-      { name: 'Minggu 4', sales: 480, revenue: Math.round(totalRevenue * 0.25) },
+    const now = new Date();
+    const monthNames = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
+
+    // 1. Agregasi Real 4 Minggu Terakhir (berdasarkan createdAt order PAID)
+    const weeklySales = Array.from({ length: 4 }, (_, i) => {
+      const weeksAgo = 3 - i; // 3, 2, 1, 0 (terlama -> terbaru)
+      const end = new Date(now);
+      end.setHours(23, 59, 59, 999);
+      end.setDate(end.getDate() - weeksAgo * 7);
+
+      const start = new Date(end);
+      start.setDate(start.getDate() - 6);
+      start.setHours(0, 0, 0, 0);
+
+      let revenue = 0;
+      let sales = 0;
+      let orderCount = 0;
+
+      for (const order of paidOrders) {
+        const orderDate = new Date(order.createdAt);
+        if (orderDate >= start && orderDate <= end) {
+          revenue += order.totalAmount || 0;
+          sales += order.orderItems.reduce((s, item) => s + (item.qty || 0), 0);
+          orderCount += 1;
+        }
+      }
+
+      const rangeLabel = `${start.getDate()} ${monthNames[start.getMonth()]} - ${end.getDate()} ${monthNames[end.getMonth()]}`;
+
+      return {
+        name: `Minggu ${i + 1}`,
+        rangeLabel,
+        sales,
+        orderCount,
+        revenue: Math.round(revenue),
+        platformFee: Math.round(revenue * 0.05),
+      };
+    });
+
+    // 2. Agregasi Real 6 Bulan Terakhir (berdasarkan createdAt order PAID)
+    const monthlySales = Array.from({ length: 6 }, (_, i) => {
+      const monthsAgo = 5 - i;
+      const targetDate = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+      const targetYear = targetDate.getFullYear();
+      const targetMonth = targetDate.getMonth();
+
+      let revenue = 0;
+      let sales = 0;
+      let orderCount = 0;
+
+      for (const order of paidOrders) {
+        const orderDate = new Date(order.createdAt);
+        if (
+          orderDate.getFullYear() === targetYear &&
+          orderDate.getMonth() === targetMonth
+        ) {
+          revenue += order.totalAmount || 0;
+          sales += order.orderItems.reduce((s, item) => s + (item.qty || 0), 0);
+          orderCount += 1;
+        }
+      }
+
+      return {
+        name: `${monthNames[targetMonth]} ${String(targetYear).slice(-2)}`,
+        rangeLabel: `${monthNames[targetMonth]} ${targetYear}`,
+        sales,
+        orderCount,
+        revenue: Math.round(revenue),
+        platformFee: Math.round(revenue * 0.05),
+      };
+    });
 
     return {
       metrics,
-      recentSales,
+      recentSales: weeklySales,
+      weeklySales,
+      monthlySales,
       totalOrganizers,
       activeOrganizers,
       totalEvents,

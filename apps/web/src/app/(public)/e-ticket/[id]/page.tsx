@@ -20,6 +20,8 @@ import {
   AlertCircle,
   ExternalLink,
   MessageCircle,
+  FileText,
+  Armchair,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -29,18 +31,33 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
+import { downloadETicketPdf, downloadInvoicePdf } from '@/lib/ticket-pdf';
 
 interface TicketDetails {
   ticketId: string;
   ticketStatus: 'VALID' | 'CHECKED_IN' | 'CANCELLED' | 'TRANSFER_PENDING';
   ticketCategory: string;
+  unitPrice?: number;
+  qty?: number;
+  seatNumber?: string | null;
   buyerName: string;
   buyerEmail: string;
+  buyerPhone?: string | null;
+  orderId?: string;
+  orderStatus?: string;
+  orderTotalAmount?: number;
+  orderDiscountAmount?: number;
+  orderInternetFee?: number;
+  orderCreatedAt?: string;
+  paymentProvider?: string | null;
+  paymentPaidAt?: string;
   eventTitle: string;
   eventLocation: string;
   eventStartDate: string;
   eventEndDate: string;
+  isDateTba?: boolean;
   organizerName: string;
+  organizerEmail?: string | null;
   signedQrPayload: string;
   transferCount?: number;
   allowTicketTransfer?: boolean;
@@ -50,6 +67,7 @@ export default function ETicketPage() {
   const router = useRouter();
   const params = useParams();
   const ticketId = params?.id as string;
+  const qrContainerRef = React.useRef<HTMLDivElement>(null);
 
   const { data: ticketResponse, isLoading, error } = useQuery({
     queryKey: ['public-ticket', ticketId],
@@ -76,6 +94,24 @@ export default function ETicketPage() {
         navigator.clipboard.writeText(window.location.href);
         toast.success('Link e-ticket berhasil disalin ke clipboard!');
       }
+    }
+  };
+
+  const handleDownloadTicketPdf = () => {
+    if (!ticket) return;
+    const svgEl = qrContainerRef.current?.querySelector('svg');
+    const qrSvgHtml = svgEl ? svgEl.outerHTML : '';
+    const opened = downloadETicketPdf(ticket, qrSvgHtml);
+    if (!opened) {
+      toast.error('Pop-up diblokir browser. Izinkan pop-up untuk menyimpan PDF.');
+    }
+  };
+
+  const handleDownloadInvoicePdf = () => {
+    if (!ticket) return;
+    const opened = downloadInvoicePdf(ticket);
+    if (!opened) {
+      toast.error('Pop-up diblokir browser. Izinkan pop-up untuk menyimpan PDF.');
     }
   };
 
@@ -139,7 +175,10 @@ export default function ETicketPage() {
           </div>
 
           {/* QR Display */}
-          <div className="p-4 bg-white border border-slate-200 rounded-2xl flex items-center justify-center relative shadow-sm">
+          <div
+            ref={qrContainerRef}
+            className="p-4 bg-white border border-slate-200 rounded-2xl flex items-center justify-center relative shadow-sm"
+          >
             {ticket.ticketStatus === 'CHECKED_IN' && (
               <div className="absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center rounded-2xl z-10 border border-slate-200">
                 <CheckBadge />
@@ -196,6 +235,40 @@ export default function ETicketPage() {
                   <span className="truncate">{ticket.buyerName}</span>
                 </span>
               </div>
+            </div>
+
+            {/* Nomor Kursi jika ada */}
+            {ticket.seatNumber && (
+              <div className="flex items-center justify-between bg-teal-50/70 border border-teal-200/80 px-4 py-2.5 rounded-xl">
+                <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Armchair className="h-3.5 w-3.5 text-[#08B4B5]" />
+                  Nomor Kursi
+                </span>
+                <span className="text-xs font-extrabold text-slate-900 font-mono">
+                  {ticket.seatNumber}
+                </span>
+              </div>
+            )}
+
+            {/* Download PDF E-Ticket & Invoice Buttons */}
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <Button
+                type="button"
+                onClick={handleDownloadTicketPdf}
+                className="bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl h-10 text-xs font-semibold gap-1.5 cursor-pointer shadow-xs"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>E-Ticket (PDF)</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDownloadInvoicePdf}
+                className="border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl h-10 text-xs font-semibold gap-1.5 cursor-pointer"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#08B4B5]" />
+                <span>Invoice (PDF)</span>
+              </Button>
             </div>
 
             {/* Waktu & Tempat */}

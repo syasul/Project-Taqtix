@@ -9,12 +9,48 @@ const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700", "800"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://taqtix.id";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "TAQtix — Event Growth Infrastructure",
+    default: "TAQtix — Platform Tiket Event & Konser Indonesia",
     template: "%s | TAQtix",
   },
-  description: "Sell Tickets. Build Audience. Grow Events.",
+  description:
+    "Temukan dan beli tiket konser, festival, seminar, dan event seru di Indonesia dengan mudah, aman, dan cepat melalui TAQtix.",
+  keywords: [
+    "tiket konser",
+    "tiket event",
+    "beli tiket online",
+    "event indonesia",
+    "taqtix",
+    "e-ticket",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: siteUrl,
+    siteName: "TAQtix",
+    title: "TAQtix — Platform Tiket Event & Konser Indonesia",
+    description:
+      "Temukan dan beli tiket konser, festival, seminar, dan event seru di Indonesia dengan mudah, aman, dan cepat melalui TAQtix.",
+    images: [
+      {
+        url: "/logo.png",
+        width: 1200,
+        height: 630,
+        alt: "TAQtix — Event Ticketing Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TAQtix — Platform Tiket Event & Konser Indonesia",
+    description:
+      "Temukan dan beli tiket konser, festival, seminar, dan event seru di Indonesia melalui TAQtix.",
+    images: ["/logo.png"],
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -27,7 +63,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans">

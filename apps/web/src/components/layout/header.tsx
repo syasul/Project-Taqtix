@@ -1,11 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
-import { LogOut, LayoutDashboard, Menu, Building2, ShieldCheck, Ticket } from 'lucide-react';
+import {
+  LogOut,
+  LayoutDashboard,
+  Menu,
+  Building2,
+  ShieldCheck,
+  Ticket,
+  Search,
+} from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -20,70 +28,88 @@ export default function Header() {
   const router = useRouter();
   const pathname = usePathname() || '';
   const { user, logout } = useAuth();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleLogout = () => {
     logout();
     router.push('/login');
   };
 
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (q) {
+      router.push(`/events?q=${encodeURIComponent(q)}`);
+    } else {
+      router.push('/events');
+    }
+  };
+
   const navItems = [
-    { href: '/', label: 'Jelajahi' },
-    { href: '/events', label: 'Semua Event' },
+    { href: '/events', label: 'Jelajah' },
     { href: '/tickets', label: 'Tiket Saya' },
-    { href: '/about', label: 'Tentang' },
-    { href: '/contact', label: 'Kontak' },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-      <div className="mx-auto max-w-6xl flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Logo + Nav */}
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center shrink-0">
-            <Image
-              src="/logo.png"
-              alt="TAQtix"
-              width={112}
-              height={30}
-              className="h-7 w-auto object-contain"
-              priority
-            />
-          </Link>
+    <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200/80">
+      <div className="mx-auto max-w-6xl flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Left: Logo */}
+        <Link href="/" className="flex items-center shrink-0">
+          <Image
+            src="/logo.png"
+            alt="TAQtix"
+            width={112}
+            height={30}
+            className="h-7 w-auto object-contain"
+            priority
+          />
+        </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const isActive =
-                item.href === '/'
-                  ? pathname === '/'
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    'px-3 py-1.5 rounded-lg text-sm transition-colors',
-                    isActive
-                      ? 'text-slate-900 font-semibold bg-slate-100/80'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Center: Marketplace Search Input (Desktop) */}
+        <form
+          onSubmit={handleSearchSubmit}
+          className="hidden md:flex flex-1 max-w-md relative"
+        >
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari event, konser, atau kota..."
+            className="w-full h-10 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-slate-300 rounded-xl focus:outline-none transition-all"
+          />
+        </form>
 
-        {/* Right: Actions */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Right: Clean Links & Auth */}
+        <div className="hidden md:flex items-center gap-1.5 shrink-0">
+          {navItems.map((item) => {
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'px-3 py-2 rounded-lg text-sm transition-colors',
+                  isActive
+                    ? 'text-[#08B4B5] font-semibold'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
           <a
             href={process.env.NEXT_PUBLIC_EO_URL || 'https://partner.taqtix.id'}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition-colors"
+            className="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
           >
             Buat Event
           </a>
+
+          <div className="h-5 w-px bg-slate-200 mx-1.5" />
 
           {user ? (
             <DropdownMenu>
@@ -152,7 +178,7 @@ export default function Header() {
           ) : (
             <Link
               href="/login"
-              className="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#08B4B5] hover:bg-[#079b9c] transition-colors"
             >
               Masuk
             </Link>
@@ -179,7 +205,7 @@ export default function Header() {
               <Menu className="h-5 w-5" />
             </SheetTrigger>
             <SheetContent side="right" className="w-[280px] bg-white border-l border-slate-200 p-6">
-              <div className="flex flex-col space-y-6 mt-4">
+              <div className="flex flex-col space-y-5 mt-4">
                 <Link href="/" className="flex items-center">
                   <Image
                     src="/logo.png"
@@ -190,32 +216,41 @@ export default function Header() {
                   />
                 </Link>
 
+                <form onSubmit={handleSearchSubmit} className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari event..."
+                    className="w-full h-10 pl-9 pr-3 text-sm bg-slate-100 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#08B4B5]/30"
+                  />
+                </form>
+
                 <nav className="flex flex-col space-y-1">
-                  {navItems.map((item) => {
-                    const isActive =
-                      item.href === '/'
-                        ? pathname === '/'
-                        : pathname.startsWith(item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={cn(
-                          'px-3 py-2.5 rounded-lg text-sm transition-colors',
-                          isActive
-                            ? 'bg-slate-100 text-slate-900 font-semibold'
-                            : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
-                        )}
-                      >
-                        {item.label}
-                      </Link>
-                    );
-                  })}
+                  <Link
+                    href="/"
+                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Beranda
+                  </Link>
+                  <Link
+                    href="/events"
+                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Jelajah Event
+                  </Link>
+                  <Link
+                    href="/tickets"
+                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Tiket Saya
+                  </Link>
                   <a
                     href={process.env.NEXT_PUBLIC_EO_URL || 'https://partner.taqtix.id'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                    className="px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Buat Event (EO)
                   </a>
@@ -241,7 +276,7 @@ export default function Header() {
                   ) : (
                     <Link
                       href="/login"
-                      className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800"
+                      className="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#08B4B5] hover:bg-[#079b9c]"
                     >
                       Masuk
                     </Link>

@@ -31,6 +31,65 @@ export class OrganizersService {
   // PUBLIC ENDPOINTS
   // ==========================================
 
+  async getPublicHighlights() {
+    const [organizers, posts] = await Promise.all([
+      this.prisma.organizer.findMany({
+        where: { status: 'active' },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          logoUrl: true,
+          bannerUrl: true,
+          bio: true,
+          _count: {
+            select: {
+              events: { where: { status: 'PUBLISHED' } },
+              followers: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+      }),
+      this.prisma.organizerPost.findMany({
+        include: {
+          organizer: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              logoUrl: true,
+            },
+          },
+          event: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+      }),
+    ]);
+
+    return {
+      organizers: organizers.map((o) => ({
+        id: o.id,
+        name: o.name,
+        slug: o.slug,
+        logoUrl: o.logoUrl,
+        bannerUrl: o.bannerUrl,
+        bio: o.bio,
+        eventCount: o._count.events,
+        followerCount: o._count.followers,
+      })),
+      posts,
+    };
+  }
+
   async getPublicOrganizer(slug: string) {
     const org = await this.prisma.organizer.findUnique({
       where: { slug },

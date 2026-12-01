@@ -25,6 +25,14 @@ export class OrganizersController {
   // ==========================================
 
   @Public()
+  @Get('public/highlights')
+  @ApiOperation({ summary: 'Mendapatkan daftar organizer pilihan & kabar terbaru untuk landing page' })
+  async getPublicHighlights() {
+    const data = await this.organizersService.getPublicHighlights();
+    return { success: true, data };
+  }
+
+  @Public()
   @Get('public/:slug')
   @ApiOperation({ summary: 'Mendapatkan profil publik, feed, dan event organizer berdasarkan slug' })
   async getPublicOrganizer(@Param('slug') slug: string) {

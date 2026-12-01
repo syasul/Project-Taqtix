@@ -51,6 +51,16 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EventCard } from '@/components/event/event-card';
+import {
+  HeroGlassVisualMockup,
+  CountdownSpotlightSection,
+  VisualCityCardsSection,
+  OrganizerSpotlightSection,
+  CommunityFeedSection,
+  QuickTicketLookupSection,
+  PricingGlassSection,
+  AffiliateRecruitmentSection,
+} from '@/components/home/landing-glass-sections';
 
 interface Event {
   id: string;
@@ -413,9 +423,23 @@ function MarketplaceContent() {
     },
   });
 
+  const { data: highlightsResponse } = useQuery({
+    queryKey: ['public-organizer-highlights'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient.get('/organizers/public/highlights');
+        return res.data?.data || { organizers: [], posts: [] };
+      } catch {
+        return { organizers: [], posts: [] };
+      }
+    },
+  });
+
   const events: Event[] = eventsResponse?.data || [];
   const banners: { id: string; title: string; imageUrl: string; linkUrl?: string | null }[] =
     Array.isArray(bannersResponse?.data) ? bannersResponse.data : [];
+  const highlightOrganizers = highlightsResponse?.organizers || [];
+  const highlightPosts = highlightsResponse?.posts || [];
 
   useEffect(() => {
     if (banners.length <= 1) return;
@@ -609,6 +633,9 @@ function MarketplaceContent() {
           </div>
         </div>
 
+        {/* INTERACTIVE GLASS MOCKUP (E-TICKET QR + MINI SEAT MAP) */}
+        <HeroGlassVisualMockup />
+
         {/* ORGANIZER & PARTNER LIQUID GLASS STRIP */}
         <div className="mt-12 py-5 px-6 rounded-2xl liquid-glass border border-white/80">
           <p className="text-center text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3.5">
@@ -761,6 +788,11 @@ function MarketplaceContent() {
       </section>
 
       {/* ========================================================================= */}
+      {/* 1D. EVENT TERDEKAT DENGAN COUNTDOWN TIMER REAL-TIME                       */}
+      {/* ========================================================================= */}
+      <CountdownSpotlightSection events={events} />
+
+      {/* ========================================================================= */}
       {/* 2. CARA MUDAH MENDAPATKAN TIKET (4-STEP HOW IT WORKS)                     */}
       {/* ========================================================================= */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
@@ -878,6 +910,11 @@ function MarketplaceContent() {
       </section>
 
       {/* ========================================================================= */}
+      {/* 3B. JELAJAHI KOTA POPULER (VISUAL CITY CARDS)                             */}
+      {/* ========================================================================= */}
+      <VisualCityCardsSection events={events} onSelectCity={setSelectedCity} />
+
+      {/* ========================================================================= */}
       {/* 4. STAT COUNTER STRIP (LIQUID GLASS CAPSULE)                               */}
       {/* ========================================================================= */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -967,6 +1004,13 @@ function MarketplaceContent() {
           </div>
         )}
       </section>
+
+      {/* ========================================================================= */}
+      {/* 5B. WIDGET CEK TIKET CEPAT + ORGANIZER PILIHAN + KABAR KOMUNITAS          */}
+      {/* ========================================================================= */}
+      <QuickTicketLookupSection />
+      <OrganizerSpotlightSection organizers={highlightOrganizers} />
+      <CommunityFeedSection posts={highlightPosts} />
 
       {/* ========================================================================= */}
       {/* 6. EKOSISTEM FITUR UNGGULAN TAQTIX (LIQUID GLASS SHOWCASE)                */}
@@ -1149,6 +1193,12 @@ function MarketplaceContent() {
           </div>
         </div>
       </section>
+
+      {/* ========================================================================= */}
+      {/* 8C. TRANSPARANSI PAKET EO & REKRUTMEN PARTNER AFILIASI                    */}
+      {/* ========================================================================= */}
+      <PricingGlassSection />
+      <AffiliateRecruitmentSection />
 
       {/* ========================================================================= */}
       {/* 9. PANDUAN & CHECKLIST HARI-H (EVENT DAY CHECKLIST)                        */}

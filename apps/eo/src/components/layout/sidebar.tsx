@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../hooks/use-auth';
 import { useOrganizerRole } from '../../hooks/use-organizer-role';
+import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import {
   Calendar,
@@ -42,12 +43,24 @@ import {
   X,
 } from 'lucide-react';
 
+interface PlatformFeatures {
+  allowGuestCheckoutFeature: boolean;
+  allowSeatingLayoutFeature: boolean;
+  allowAffiliatesProgramFeature: boolean;
+  allowTicketTransferFeature: boolean;
+  allowEoFeedFeature: boolean;
+  allowPosCashFeature: boolean;
+  allowCustomFieldsFeature: boolean;
+  allowDoorprizeFeature: boolean;
+}
+
 interface EventLinkItem {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   resource?: string;
   badge?: string;
+  featureFlag?: keyof PlatformFeatures;
 }
 
 interface EventLinkGroup {
@@ -67,6 +80,49 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
   const router = useRouter();
   const { user, logout } = useAuth();
   const { role, can, isOwner } = useOrganizerRole();
+  const [features, setFeatures] = useState<PlatformFeatures>({
+    allowGuestCheckoutFeature: true,
+    allowSeatingLayoutFeature: true,
+    allowAffiliatesProgramFeature: true,
+    allowTicketTransferFeature: true,
+    allowEoFeedFeature: true,
+    allowPosCashFeature: false,
+    allowCustomFieldsFeature: true,
+    allowDoorprizeFeature: true,
+  });
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .get('/system/features')
+      .then((res) => {
+        if (!active) return;
+        const d = res.data?.data || res.data;
+        if (d) {
+          setFeatures((prev) => ({
+            ...prev,
+            allowGuestCheckoutFeature: d.allowGuestCheckoutFeature ?? prev.allowGuestCheckoutFeature,
+            allowSeatingLayoutFeature: d.allowSeatingLayoutFeature ?? prev.allowSeatingLayoutFeature,
+            allowAffiliatesProgramFeature:
+              d.allowAffiliatesProgramFeature ?? prev.allowAffiliatesProgramFeature,
+            allowTicketTransferFeature: d.allowTicketTransferFeature ?? prev.allowTicketTransferFeature,
+            allowEoFeedFeature: d.allowEoFeedFeature ?? prev.allowEoFeedFeature,
+            allowPosCashFeature: d.allowPosCashFeature ?? false,
+            allowCustomFieldsFeature: d.allowCustomFieldsFeature ?? prev.allowCustomFieldsFeature,
+            allowDoorprizeFeature: d.allowDoorprizeFeature ?? prev.allowDoorprizeFeature,
+          }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const isFeatureOn = (flag?: keyof PlatformFeatures) => {
+    if (!flag) return true;
+    return features[flag] !== false;
+  };
 
   const handleLogout = () => {
     if (onItemClick) onItemClick();
@@ -83,14 +139,14 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
   const isEventScope = Boolean(eventId);
 
   // Menu Organisasi (Section 0)
-  const organizationLinks = [
+  const organizationLinks: EventLinkItem[] = [
     { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, resource: 'view_sales_revenue' },
     { href: '/dashboard/events', label: 'Daftar Event', icon: Calendar, resource: 'view_sales_revenue' },
-    { href: '/dashboard/feed', label: 'Profil & Konten Sosial', icon: Megaphone, resource: 'view_sales_revenue' },
+    { href: '/dashboard/feed', label: 'Profil & Konten Sosial', icon: Megaphone, resource: 'view_sales_revenue', featureFlag: 'allowEoFeedFeature' },
     { href: '/dashboard/followers', label: 'Pengikut (Followers)', icon: UserCheck, resource: 'view_sales_revenue' },
     { href: '/dashboard/settings/team', label: 'Staff (Team Access)', icon: Users, resource: 'manage_team_access' },
     { href: '/dashboard/vouchers', label: 'Voucher', icon: TicketPercent, resource: 'manage_promo_code' },
-    { href: '/dashboard/cash', label: 'Cash (Kas Organisasi)', icon: Banknote, resource: 'view_sales_revenue' },
+    { href: '/dashboard/cash', label: 'Cash (Kas Organisasi)', icon: Banknote, resource: 'view_sales_revenue', featureFlag: 'allowPosCashFeature' },
     { href: '/dashboard/recap', label: 'Rekap Data', icon: FileSpreadsheet, resource: 'view_sales_revenue' },
     { href: '/dashboard/settings/password', label: 'Ubah Password', icon: KeyRound, resource: '' },
     { href: '/dashboard/settings/tokens', label: 'Token Generator (API)', icon: Code2, resource: 'manage_team_access' },
@@ -132,6 +188,7 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
               icon: ClipboardList,
               resource: 'create_edit_event',
               badge: 'Syarat Pembeli',
+              featureFlag: 'allowCustomFieldsFeature',
             },
             {
               href: `/dashboard/events/${eventId}/ticket-categories`,
@@ -145,6 +202,7 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
               icon: Armchair,
               resource: 'manage_ticket_category',
               badge: 'Layout',
+              featureFlag: 'allowSeatingLayoutFeature',
             },
             {
               href: `/dashboard/events/${eventId}/facilities`,
@@ -181,24 +239,28 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
               label: 'Point Of Sales (POS)',
               icon: Store,
               resource: 'pos_cashier',
+              featureFlag: 'allowPosCashFeature',
             },
             {
               href: `/dashboard/events/${eventId}/cash`,
               label: 'Kas Kasir (Cash)',
               icon: Banknote,
               resource: 'view_sales_revenue',
+              featureFlag: 'allowPosCashFeature',
             },
             {
               href: `/dashboard/events/${eventId}/transfers`,
               label: 'Transfer Tiket',
               icon: ArrowLeftRight,
               resource: 'view_sales_revenue',
+              featureFlag: 'allowTicketTransferFeature',
             },
             {
               href: `/dashboard/events/${eventId}/partners`,
               label: 'Leaderboard Partner',
               icon: TrendingUp,
               resource: 'view_sales_revenue',
+              featureFlag: 'allowAffiliatesProgramFeature',
             },
           ],
         },
@@ -229,6 +291,7 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
               label: 'Doorprize',
               icon: Gift,
               resource: 'view_sales_revenue',
+              featureFlag: 'allowDoorprizeFeature',
             },
             {
               href: `/dashboard/events/${eventId}/buyers`,
@@ -364,7 +427,7 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
           {isEventScope &&
             eventLinkGroups.map((group, groupIdx) => {
               const filteredLinks = group.links.filter(
-                (link) => !link.resource || can(link.resource)
+                (link) => (!link.resource || can(link.resource)) && isFeatureOn(link.featureFlag)
               );
               if (filteredLinks.length === 0) return null;
 
@@ -442,7 +505,7 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
           {!isEventScope &&
             isOrganizer &&
             organizationLinks
-              .filter((link) => !link.resource || can(link.resource))
+              .filter((link) => (!link.resource || can(link.resource)) && isFeatureOn(link.featureFlag))
               .map((link) => {
                 const Icon = link.icon;
                 const isActive =

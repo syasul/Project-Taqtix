@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { CreatePosTransactionDto } from './dto/create-pos-transaction.dto';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -16,6 +17,7 @@ export class PosService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
+    private readonly systemSettingsService: SystemSettingsService,
   ) {}
 
   private async getOrganizerOrThrow(userId: string) {
@@ -115,6 +117,16 @@ export class PosService {
     dto: CreatePosTransactionDto,
     cashierUserId: string,
   ) {
+    const isPosEnabled = await this.systemSettingsService.isFeatureEnabled(
+      'ALLOW_POS_CASH',
+      false,
+    );
+    if (!isPosEnabled) {
+      throw new ForbiddenException(
+        'Fitur Point of Sales (POS) & Kasir sedang dinonaktifkan oleh Main Admin.',
+      );
+    }
+
     await this.verifyEventOwnership(eventId, cashierUserId);
 
     if (!dto.items || dto.items.length === 0) {

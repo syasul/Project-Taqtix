@@ -320,14 +320,15 @@ export default function AdminSettingsPage() {
   };
 
   const getFeatureValue = (feature: FeatureConfig): boolean => {
-    if (!settingsData) return true;
+    const defaultVal = feature.key === 'ALLOW_POS_CASH' ? false : true;
+    if (!settingsData) return defaultVal;
     if (settingsData[feature.apiKey] !== undefined) {
       return Boolean(settingsData[feature.apiKey]);
     }
     if (settingsData[feature.key] !== undefined) {
       return Boolean(settingsData[feature.key]);
     }
-    return true;
+    return defaultVal;
   };
 
   const filteredFeatures = FEATURE_LIST.filter((f) => {

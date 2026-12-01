@@ -62,6 +62,7 @@ export default function PosTerminalPage() {
   const [buyerPhone, setBuyerPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [posEnabled, setPosEnabled] = useState<boolean | null>(null);
 
   // Result Modal
   const [successData, setSuccessData] = useState<{
@@ -75,6 +76,16 @@ export default function PosTerminalPage() {
   const fetchCatalog = async () => {
     try {
       setLoading(true);
+      const featRes = await apiClient.get('/system/features').catch(() => null);
+      const featData = featRes?.data?.data || featRes?.data;
+      const enabled = featData?.allowPosCashFeature ?? false;
+      setPosEnabled(enabled);
+
+      if (!enabled) {
+        setLoading(false);
+        return;
+      }
+
       const [catRes, facRes] = await Promise.all([
         apiClient.get(`/events/${eventId}/ticket-categories`),
         apiClient.get(`/organizer/events/${eventId}/facilities`),
@@ -178,6 +189,25 @@ export default function PosTerminalPage() {
     { label: 'Daftar Event', href: '/dashboard/events' },
     { label: 'Point of Sales (POS)' },
   ];
+
+  if (posEnabled === false) {
+    return (
+      <div className="space-y-4 max-w-3xl">
+        <Breadcrumb items={breadcrumbs} />
+        <div className="p-8 bg-white border border-slate-200 rounded-2xl text-center space-y-3 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <h2 className="text-base font-bold text-slate-900">
+            Fitur Point of Sales (POS) Tidak Aktif
+          </h2>
+          <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+            Fitur Kasir POS &amp; Transaksi Tunai On-the-Spot saat ini sedang dinonaktifkan oleh Main Admin. Hubungi administrator TAQtix apabila Anda membutuhkan aktivasi untuk Ticket Box Offline.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

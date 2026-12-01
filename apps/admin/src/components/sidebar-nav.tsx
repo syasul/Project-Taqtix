@@ -46,12 +46,15 @@ export default function SidebarNav({ onItemClick }: { onItemClick?: () => void }
             key={item.label}
             href={item.href}
             onClick={onItemClick}
-            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-[13px] group ${
+            className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl transition-all text-[13px] group ${
               isActive
-                ? 'bg-slate-100 text-slate-900 font-semibold'
+                ? 'bg-[#08B4B5]/12 text-[#0f766e] font-semibold'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
             }`}
           >
+            {isActive && (
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#08B4B5]" />
+            )}
             <item.icon
               className={`w-4 h-4 transition-colors ${
                 isActive

@@ -445,12 +445,15 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
                           href={link.href}
                           onClick={onItemClick}
                           className={cn(
-                            'flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors text-[13px]',
+                            'flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-[13px] relative',
                             isActive
-                              ? 'bg-slate-100 text-slate-900 font-semibold'
+                              ? 'bg-[#08B4B5]/12 text-[#0f766e] font-semibold'
                               : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                           )}
                         >
+                          {isActive && (
+                            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#08B4B5]" />
+                          )}
                           <Icon
                             className={cn(
                               'h-4 w-4 shrink-0',
@@ -481,12 +484,15 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
                     href={link.href}
                     onClick={onItemClick}
                     className={cn(
-                      'flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors text-[13px]',
+                      'flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-[13px] relative',
                       isActive
-                        ? 'bg-slate-100 text-slate-900 font-semibold'
+                        ? 'bg-[#08B4B5]/12 text-[#0f766e] font-semibold'
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                     )}
                   >
+                    {isActive && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#08B4B5]" />
+                    )}
                     <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#08B4B5]' : 'text-slate-400'}`} />
                     <span className="truncate">{link.label}</span>
                   </Link>

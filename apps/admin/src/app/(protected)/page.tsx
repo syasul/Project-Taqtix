@@ -221,21 +221,23 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      {/* Metrics Cards Grid (Clean Stripe Style) */}
+      {/* Metrics Cards Grid (High-Craft Modern SaaS) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {cardList.map((card, idx) => (
           <div
             key={idx}
-            className="p-5 border border-slate-200/90 bg-white rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex flex-col justify-between gap-4"
+            className="p-5 border border-slate-200/90 bg-white rounded-2xl shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4"
           >
             <div className="flex justify-between items-center">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-semibold text-slate-500">
                 {card.title}
               </span>
-              <card.icon className="w-4 h-4 text-slate-400" />
+              <div className="w-9 h-9 rounded-xl bg-teal-50/90 text-[#08B4B5] flex items-center justify-center">
+                <card.icon className="w-4 h-4" />
+              </div>
             </div>
             <div>
-              <div className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <div className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
                 {card.value}
               </div>
               <span className="text-xs text-slate-400 block mt-1">{card.desc}</span>

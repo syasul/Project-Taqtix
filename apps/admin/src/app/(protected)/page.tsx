@@ -210,39 +210,35 @@ export default function DashboardPage() {
   const gridColsClass = chartData.length === 6 ? 'grid-cols-6' : 'grid-cols-4';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 max-w-6xl">
       {/* Title */}
       <div>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 uppercase">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
           Ringkasan Platform
         </h1>
-        <p className="text-xs text-slate-500 mt-1 font-semibold">
-          Pantau indikator kinerja utama (KPI), persetujuan baru, dan alur perputaran dana.
+        <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          Pantau indikator kinerja utama, persetujuan organizer, dan perputaran transaksi.
         </p>
       </div>
 
-      {/* Metrics Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Metrics Cards Grid (Clean Stripe Style) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {cardList.map((card, idx) => (
           <div
             key={idx}
-            className={`p-6 border border-slate-200 bg-white rounded-2xl shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between h-44 group ${card.accentClass}`}
+            className="p-5 border border-slate-200/90 bg-white rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-slate-300 transition-colors flex flex-col justify-between gap-4"
           >
-            <div className="flex justify-between items-start">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-slate-500 transition-colors">
+            <div className="flex justify-between items-center">
+              <span className="text-xs font-medium text-slate-500">
                 {card.title}
               </span>
-              <div
-                className={`p-2.5 rounded-xl border transition-transform duration-200 group-hover:scale-105 ${card.iconColor}`}
-              >
-                <card.icon className="w-5 h-5" />
-              </div>
+              <card.icon className="w-4 h-4 text-slate-400" />
             </div>
             <div>
-              <div className="text-2xl font-black tracking-tight text-slate-900 mt-2">
+              <div className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                 {card.value}
               </div>
-              <span className="text-xs text-slate-400 block mt-1.5 font-medium">{card.desc}</span>
+              <span className="text-xs text-slate-400 block mt-1">{card.desc}</span>
             </div>
           </div>
         ))}
@@ -312,12 +308,12 @@ export default function DashboardPage() {
       {/* ============================================================== */}
       {/* GRAFIK KOMBINASI BATANG DAN GARIS (100% DATA REAL DATABASE) */}
       {/* ============================================================== */}
-      <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-6">
+      <div className="p-6 bg-white border border-slate-200/90 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-6">
         {/* Chart Header: Title, Period Switcher, and Chart Mode Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
-            <h3 className="font-extrabold text-base text-slate-900 uppercase tracking-tight flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-[#08B4B5]" />
+            <h3 className="font-semibold text-base text-slate-900 tracking-tight flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#08B4B5]" />
               Tren Pendapatan & Volume Transaksi
             </h3>
             <p className="text-xs text-slate-400 mt-0.5 font-medium">

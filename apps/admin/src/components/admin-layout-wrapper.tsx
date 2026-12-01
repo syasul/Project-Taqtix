@@ -165,7 +165,7 @@ export default function AdminLayoutWrapper({
         </header>
 
         {/* Page children */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto min-h-0 min-w-0 bg-slate-50">
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto min-h-0 min-w-0 bg-[#FAFAFA]">
           {children}
         </main>
       </div>

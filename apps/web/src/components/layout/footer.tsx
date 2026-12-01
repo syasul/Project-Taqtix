@@ -15,8 +15,8 @@ export default function Footer() {
   }
 
   return (
-    <footer className="border-t border-white/80 bg-white/70 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+    <footer className="border-t border-slate-200 bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-100">
           {/* Brand column */}
           <div className="md:col-span-4 space-y-4">
@@ -26,34 +26,28 @@ export default function Footer() {
                 alt="TAQtix Logo"
                 width={120}
                 height={34}
-                className="h-8 w-auto object-contain"
+                className="h-7 w-auto object-contain"
               />
             </Link>
             <p className="text-sm text-slate-500 leading-relaxed max-w-sm">
-              Cari konser, festival, workshop, olahraga, pertunjukan seni, dan berbagai pengalaman menarik lainnya. Temukan event favoritmu dan pesan tiketnya dengan mudah di TAQtix.
+              Platform tiket event dan konser di Indonesia. Temukan acara pilihan dan beli tiket resmi secara langsung.
             </p>
             <div className="text-xs text-slate-500 space-y-1.5 pt-1">
               <p>
-                <span className="font-semibold text-slate-700">Email:</span>{' '}
-                <a href="mailto:halo@taqtix.id" className="hover:text-[#08ADAE] transition-colors">
+                <span className="font-medium text-slate-700">Email:</span>{' '}
+                <a href="mailto:halo@taqtix.id" className="hover:text-[#08B4B5] transition-colors">
                   halo@taqtix.id
                 </a>
               </p>
               <p>
-                <span className="font-semibold text-slate-700">WhatsApp:</span>{' '}
-                <a href="https://wa.me/628158006658" target="_blank" rel="noopener noreferrer" className="hover:text-[#08ADAE] transition-colors">
+                <span className="font-medium text-slate-700">WhatsApp:</span>{' '}
+                <a href="https://wa.me/628158006658" target="_blank" rel="noopener noreferrer" className="hover:text-[#08B4B5] transition-colors">
                   +62 815-800-6658
                 </a>
               </p>
               <p className="text-[11px] text-slate-400 leading-relaxed pt-0.5">
                 JL.DR CIPTO VII/34, RT/RW: 006/010, Bedali, Lawang, Kab. Malang, Jawa Timur
               </p>
-            </div>
-            <div className="flex items-center gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Sistem Aktif & Terlindungi
-              </span>
             </div>
           </div>
 

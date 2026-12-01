@@ -34,7 +34,7 @@ export default function SidebarNav({ onItemClick }: { onItemClick?: () => void }
   ];
 
   return (
-    <nav className="p-4 space-y-1">
+    <nav className="p-3 space-y-0.5">
       {menuItems.map((item) => {
         const isActive =
           item.href === '/'
@@ -46,17 +46,17 @@ export default function SidebarNav({ onItemClick }: { onItemClick?: () => void }
             key={item.label}
             href={item.href}
             onClick={onItemClick}
-            className={`flex items-center gap-3 py-3 rounded-r-lg transition-all duration-200 text-sm group ${
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors text-[13px] group ${
               isActive
-                ? 'bg-[#08B4B5]/10 border-l-4 border-[#08B4B5] text-[#08B4B5] pl-3 font-bold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 pl-4 font-semibold'
+                ? 'bg-slate-100 text-slate-900 font-semibold'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
             }`}
           >
             <item.icon
-              className={`w-5 h-5 transition-colors ${
+              className={`w-4 h-4 transition-colors ${
                 isActive
                   ? 'text-[#08B4B5]'
-                  : 'text-slate-400 group-hover:text-[#08B4B5]'
+                  : 'text-slate-400 group-hover:text-slate-600'
               }`}
             />
             <span>{item.label}</span>

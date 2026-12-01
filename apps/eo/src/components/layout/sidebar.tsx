@@ -393,74 +393,47 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
           )}
         </div>
 
-        {/* 2. Event Context Header (Distinct Color for Event Scope) */}
+        {/* 2. Event Context Header (Clean Linear Style) */}
         {isEventScope && (
-          <div className="p-3 border-b border-teal-100 bg-gradient-to-b from-teal-500/10 via-teal-50/60 to-transparent shrink-0">
+          <div className="p-3 border-b border-slate-100 bg-slate-50/70 shrink-0 space-y-2">
             <Link
               href="/dashboard/events"
               onClick={onItemClick}
-              className="flex items-center gap-1.5 text-xs font-bold text-teal-800 hover:text-teal-950 transition py-1.5 px-2.5 rounded-xl bg-white border border-teal-200 shadow-2xs w-full mb-2"
+              className="flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition py-1.5 px-2.5 rounded-lg hover:bg-white border border-transparent hover:border-slate-200 w-full"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-[#08B4B5]" />
+              <ArrowLeft className="h-3.5 w-3.5 text-slate-400" />
               <span className="truncate">Kembali ke Daftar Event</span>
             </Link>
-            <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#08B4B5] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#08B4B5]"></span>
-                </span>
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
-                  Event Workspace
-                </span>
-              </div>
-              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#08B4B5] text-white shadow-2xs">
-                Kelola Event
+            <div className="px-2.5 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#08B4B5]" />
+              <span className="text-[11px] font-semibold text-slate-700 tracking-tight">
+                Event Workspace
               </span>
             </div>
           </div>
         )}
 
         {/* 3. Navigation Links */}
-        <nav className="flex-1 px-3 py-4 space-y-3 overflow-y-auto min-h-0">
-          {/* Level Event (Grouped & Spaced) */}
+        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto min-h-0">
+          {/* Level Event (Clean Flat Linear Groups) */}
           {isEventScope &&
-            eventLinkGroups.map((group, groupIdx) => {
+            eventLinkGroups.map((group) => {
               const filteredLinks = group.links.filter(
                 (link) => (!link.resource || can(link.resource)) && isFeatureOn(link.featureFlag)
               );
               if (filteredLinks.length === 0) return null;
 
-              const isSetup = group.isHighlighted;
-
               return (
-                <div key={group.groupTitle} className="space-y-1.5">
+                <div key={group.groupTitle} className="space-y-1">
                   {/* Group Header Label */}
-                  <div className="flex items-center justify-between px-2 pt-1">
-                    <span
-                      className={cn(
-                        'text-[10px] font-black uppercase tracking-wider',
-                        isSetup ? 'text-[#08ADAE]' : 'text-slate-400'
-                      )}
-                    >
+                  <div className="px-2.5 pt-1 pb-0.5">
+                    <span className="text-[11px] font-medium text-slate-400">
                       {group.groupTitle}
                     </span>
-                    {group.groupBadge && (
-                      <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-full bg-teal-100 text-[#08ADAE] border border-teal-200">
-                        {group.groupBadge}
-                      </span>
-                    )}
                   </div>
 
-                  {/* Group Container (Setup group is indented and highlighted) */}
-                  <div
-                    className={cn(
-                      'space-y-1',
-                      isSetup
-                        ? 'p-1.5 bg-white border border-teal-100/90 rounded-2xl shadow-2xs ml-1 space-y-1'
-                        : 'pl-1 space-y-0.5'
-                    )}
-                  >
+                  {/* Group Links */}
+                  <div className="space-y-0.5">
                     {filteredLinks.map((link) => {
                       const Icon = link.icon;
                       const isActive =
@@ -472,27 +445,19 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
                           href={link.href}
                           onClick={onItemClick}
                           className={cn(
-                            'flex items-center justify-between px-2.5 py-2 rounded-xl transition text-xs',
+                            'flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors text-[13px]',
                             isActive
-                              ? 'bg-[#08B4B5] text-white font-bold shadow-xs'
-                              : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 font-medium'
+                              ? 'bg-slate-100 text-slate-900 font-semibold'
+                              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                           )}
                         >
-                          <div className="flex items-center space-x-2.5 truncate">
-                            <Icon
-                              className={cn(
-                                'h-4 w-4 shrink-0',
-                                isActive ? 'text-white' : isSetup ? 'text-[#08B4B5]' : 'text-slate-400'
-                              )}
-                            />
-                            <span className="truncate">{link.label}</span>
-                          </div>
-
-                          {link.badge && !isActive && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-300 shrink-0">
-                              {link.badge}
-                            </span>
-                          )}
+                          <Icon
+                            className={cn(
+                              'h-4 w-4 shrink-0',
+                              isActive ? 'text-[#08B4B5]' : 'text-slate-400'
+                            )}
+                          />
+                          <span className="truncate">{link.label}</span>
                         </Link>
                       );
                     })}
@@ -515,9 +480,12 @@ export default function Sidebar({ className, onItemClick }: SidebarProps) {
                     key={link.href}
                     href={link.href}
                     onClick={onItemClick}
-                    className={`flex items-center space-x-3 px-3 py-2.5 border-l-3 rounded-r-xl transition text-xs ${
-                      isActive ? activeLinkClass : inactiveLinkClass
-                    }`}
+                    className={cn(
+                      'flex items-center gap-2.5 px-2.5 py-2 rounded-lg transition-colors text-[13px]',
+                      isActive
+                        ? 'bg-slate-100 text-slate-900 font-semibold'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
+                    )}
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-[#08B4B5]' : 'text-slate-400'}`} />
                     <span className="truncate">{link.label}</span>

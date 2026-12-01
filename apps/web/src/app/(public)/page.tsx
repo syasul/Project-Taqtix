@@ -294,10 +294,13 @@ function MarketplaceContent() {
 
   // Filter based on Search and Category (Requirement 13)
   const filteredEvents = events.filter((e) => {
+    const q = search.toLowerCase();
+    const title = (e.title || '').toLowerCase();
+    const location = (e.location || '').toLowerCase();
+    const description = (e.description || '').toLowerCase();
+
     const matchesSearch =
-      e.title.toLowerCase().includes(search.toLowerCase()) ||
-      e.location.toLowerCase().includes(search.toLowerCase()) ||
-      e.description.toLowerCase().includes(search.toLowerCase());
+      title.includes(q) || location.includes(q) || description.includes(q);
 
     if (!matchesSearch) return false;
 

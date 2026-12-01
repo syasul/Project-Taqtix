@@ -45,10 +45,17 @@ export class SettlementsService implements OnModuleInit {
   async calculatePendingSettlements() {
     const now = new Date();
 
-    // Cari event yang sudah ENDED atau endDate sudah lewat, dan belum memiliki record Settlement
+    // Cari event yang sudah ENDED atau event PUBLISHED (non-TBA) yang endDate-nya sudah lewat, dan belum memiliki record Settlement
     const endedEvents = await this.prisma.event.findMany({
       where: {
-        OR: [{ status: EventStatus.ENDED }, { endDate: { lte: now } }],
+        OR: [
+          { status: EventStatus.ENDED },
+          {
+            status: EventStatus.PUBLISHED,
+            isDateTba: false,
+            endDate: { lte: now },
+          },
+        ],
         settlements: {
           none: {},
         },

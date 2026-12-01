@@ -203,20 +203,31 @@
 }
 
 .liquid-glass-teal {
-  background: rgba(8, 173, 174, 0.07);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(8, 173, 174, 0.22);
-  box-shadow: 0 10px 25px -8px rgba(8, 173, 174, 0.12),
-              inset 0 1px 1px 0 rgba(255, 255, 255, 0.7);
+  background: rgba(8, 173, 174, 0.08);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(8, 173, 174, 0.25);
+  box-shadow: 0 12px 28px -8px rgba(8, 173, 174, 0.14),
+              inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.8);
+}
+
+.liquid-glass-featured {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.58) 100%);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 24px 48px -16px rgba(8, 173, 174, 0.12),
+              inset 0 1.5px 2px 0 rgba(255, 255, 255, 1),
+              0 1px 3px 0 rgba(15, 23, 42, 0.04);
 }
 
 .bg-liquid-canvas {
-  background-color: #F8FAFC;
-  background-image: 
-    radial-gradient(at 15% 15%, rgba(8, 173, 174, 0.05) 0px, transparent 55%),
-    radial-gradient(at 85% 12%, rgba(240, 184, 41, 0.04) 0px, transparent 50%),
-    radial-gradient(at 50% 45%, rgba(8, 173, 174, 0.03) 0px, transparent 60%),
-    radial-gradient(at 15% 85%, rgba(8, 173, 174, 0.04) 0px, transparent 55%),
-    radial-gradient(at 85% 90%, rgba(240, 184, 41, 0.03) 0px, transparent 50%);
+  background-color: #F4F9FA;
+  background-image:
+    radial-gradient(at 10% 8%, rgba(8, 173, 174, 0.14) 0px, transparent 48%),
+    radial-gradient(at 88% 10%, rgba(56, 189, 248, 0.11) 0px, transparent 45%),
+    radial-gradient(at 50% 32%, rgba(240, 184, 41, 0.07) 0px, transparent 50%),
+    radial-gradient(at 14% 62%, rgba(8, 173, 174, 0.11) 0px, transparent 48%),
+    radial-gradient(at 86% 72%, rgba(99, 102, 241, 0.07) 0px, transparent 48%),
+    radial-gradient(at 48% 94%, rgba(8, 173, 174, 0.10) 0px, transparent 50%);
 }

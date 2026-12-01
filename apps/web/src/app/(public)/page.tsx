@@ -32,6 +32,16 @@ import {
   FileCheck,
   Layers,
   BarChart3,
+  Armchair,
+  ArrowLeftRight,
+  HeartHandshake,
+  FileText,
+  Music,
+  Mic2,
+  Trophy,
+  Palette,
+  Heart,
+  Store,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -96,6 +106,106 @@ const trustedPartners = [
   'Java Jazz Festival',
   'Nusantara Arts Fest',
   'Nusantara Coffee Week',
+];
+
+// Category Bento Cards (Liquid Glass)
+const categoryBentoCards = [
+  {
+    id: 'Konser & Festival Musik',
+    title: 'Konser & Festival Musik',
+    subtitle: 'Live music, tur artis, & festival skala besar',
+    icon: Music,
+    accent: 'from-teal-500/20 to-cyan-500/10 text-[#08ADAE]',
+  },
+  {
+    id: 'Workshop, Seminar & Konferensi',
+    title: 'Seminar & Workshop',
+    subtitle: 'Kelas praktis, konferensi bisnis, & sertifikasi',
+    icon: Mic2,
+    accent: 'from-sky-500/20 to-blue-500/10 text-sky-600',
+  },
+  {
+    id: 'Sport',
+    title: 'Olahraga & Lari',
+    subtitle: 'Fun run, marathon, & turnamen komunitas',
+    icon: Trophy,
+    accent: 'from-amber-500/20 to-orange-500/10 text-amber-600',
+  },
+  {
+    id: 'Pertunjukan Seni & Budaya',
+    title: 'Seni, Teater & Budaya',
+    subtitle: 'Pementasan orkestra, galeri, & pertunjukan lokal',
+    icon: Palette,
+    accent: 'from-violet-500/20 to-purple-500/10 text-violet-600',
+  },
+  {
+    id: 'Event Religi & Sosial',
+    title: 'Kajian & Event Religi',
+    subtitle: 'Kajian akbar, sholawat, & kegiatan amal',
+    icon: Heart,
+    accent: 'from-emerald-500/20 to-teal-500/10 text-emerald-600',
+  },
+  {
+    id: 'Pameran',
+    title: 'Pameran & Expo',
+    subtitle: 'Bazaar kuliner, pameran kreatif, & trade expo',
+    icon: Store,
+    accent: 'from-rose-500/20 to-pink-500/10 text-rose-600',
+  },
+];
+
+// Flagship TAQtix Ecosystem Features (Liquid Glass Showcase)
+const ecosystemFeatures = [
+  {
+    title: 'Pilih Nomor Kursi Interaktif',
+    desc: 'Untuk konser indoor, teater, dan konferensi internasional, penonton dapat memilih nomor kursi favorit secara langsung layaknya bioskop.',
+    icon: Armchair,
+    badge: 'Seating Layout',
+  },
+  {
+    title: 'Komunitas & Profil EO Sosial',
+    desc: 'Ikuti penyelenggara acara favorit Anda, pantau pengumuman lineup terbaru, teaser, dan jadwal rilis tiket langsung dari profil EO.',
+    icon: Users,
+    badge: 'Community Hub',
+  },
+  {
+    title: 'Transfer Tiket Resmi & Aman',
+    desc: 'Berhalangan hadir? Pindahtangankan e-ticket ke rekan secara resmi — QR lama otomatis hangus dan QR baru terverifikasi diterbitkan.',
+    icon: ArrowLeftRight,
+    badge: 'Anti-Calo',
+  },
+  {
+    title: 'Program Partner & Afiliasi',
+    desc: 'Kolaborasi bersama influencer dan komunitas melalui link referral unik dengan pelacakan klik, konversi, dan komisi otomatis.',
+    icon: HeartHandshake,
+    badge: 'Growth Engine',
+  },
+  {
+    title: 'E-Ticket & Invoice PDF Resmi',
+    desc: 'Unduh e-ticket ber-QR vektor tajam sekaligus invoice resmi dalam format PDF langsung dari halaman tiket Anda.',
+    icon: FileText,
+    badge: 'Siap Cetak',
+  },
+  {
+    title: 'Checkout Kilat Tanpa Ribet',
+    desc: 'Mendukung pembelian cepat tanpa wajib registrasi (Guest Checkout) untuk event yang mengaktifkannya, cukup isi nama, email & WA.',
+    icon: Zap,
+    badge: 'Fast Checkout',
+  },
+];
+
+// Supported Payment Channels
+const paymentMethods = [
+  'QRIS Semua Bank & E-Wallet',
+  'BCA Virtual Account',
+  'Mandiri Virtual Account',
+  'BNI Virtual Account',
+  'BRI Virtual Account',
+  'Permata VA',
+  'GoPay',
+  'OVO',
+  'DANA',
+  'ShopeePay',
 ];
 
 // 4-Step How It Works Guide
@@ -258,6 +368,7 @@ function MarketplaceContent() {
   const [selectedCategory, setSelectedCategory] = useState(categoryParam || 'Semua Event');
   const [selectedCity, setSelectedCity] = useState('Semua Kota');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [bannerIdx, setBannerIdx] = useState(0);
   const [recentOrder, setRecentOrder] = useState<{ orderId: string; timestamp: number } | null>(null);
 
   // Check recent order in localStorage
@@ -290,7 +401,29 @@ function MarketplaceContent() {
     },
   });
 
+  const { data: bannersResponse } = useQuery({
+    queryKey: ['public-banners'],
+    queryFn: async () => {
+      try {
+        const res = await apiClient.get('/banners');
+        return res.data;
+      } catch {
+        return { data: [] };
+      }
+    },
+  });
+
   const events: Event[] = eventsResponse?.data || [];
+  const banners: { id: string; title: string; imageUrl: string; linkUrl?: string | null }[] =
+    Array.isArray(bannersResponse?.data) ? bannersResponse.data : [];
+
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const timer = setInterval(() => {
+      setBannerIdx((prev) => (prev + 1) % banners.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [banners.length]);
 
   // Filter based on Search and Category (Requirement 13)
   const filteredEvents = events.filter((e) => {
@@ -488,6 +621,142 @@ function MarketplaceContent() {
               </span>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 1B. BANNER PROMOSI GLASSMORPHISM SLIDER (ADMIN BANNERS)                   */}
+      {/* ========================================================================= */}
+      {banners.length > 0 && banners[bannerIdx] && (
+        <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+          <div className="liquid-glass-featured rounded-3xl p-2 sm:p-3 relative group">
+            <div className="relative rounded-2xl overflow-hidden aspect-[16/7] sm:aspect-[21/7] bg-slate-900">
+              {banners[bannerIdx].linkUrl ? (
+                <a
+                  href={banners[bannerIdx].linkUrl!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full h-full"
+                >
+                  <img
+                    src={banners[bannerIdx].imageUrl}
+                    alt={banners[bannerIdx].title}
+                    className="w-full h-full object-cover"
+                  />
+                </a>
+              ) : (
+                <img
+                  src={banners[bannerIdx].imageUrl}
+                  alt={banners[bannerIdx].title}
+                  className="w-full h-full object-cover"
+                />
+              )}
+
+              {banners[bannerIdx].title && (
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent px-6 pb-5 pt-12 pointer-events-none">
+                  <p className="text-white font-bold text-sm sm:text-lg tracking-tight line-clamp-1">
+                    {banners[bannerIdx].title}
+                  </p>
+                </div>
+              )}
+
+              {banners.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setBannerIdx((prev) => (prev - 1 + banners.length) % banners.length)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full liquid-glass-pill text-slate-800 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    aria-label="Banner sebelumnya"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBannerIdx((prev) => (prev + 1) % banners.length)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full liquid-glass-pill text-slate-800 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    aria-label="Banner berikutnya"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                  <div className="absolute bottom-3 right-4 liquid-glass-dark px-2.5 py-1.5 rounded-full flex items-center gap-1.5">
+                    {banners.map((b, i) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setBannerIdx(i)}
+                        className={cn(
+                          'h-1.5 rounded-full transition-all cursor-pointer',
+                          i === bannerIdx ? 'w-5 bg-[#08ADAE]' : 'w-1.5 bg-white/50 hover:bg-white/80'
+                        )}
+                        aria-label={`Banner ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 1C. JELAJAHI BERDASARKAN KATEGORI (LIQUID GLASS BENTO GRID)               */}
+      {/* ========================================================================= */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#08ADAE]" />
+              Kategori Pilihan
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Jelajahi Sesuai Minat Anda
+            </h2>
+          </div>
+          <Link
+            href="/events"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#08ADAE] hover:underline"
+          >
+            <span>Lihat Semua Katalog</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {categoryBentoCards.map((cat) => {
+            const Icon = cat.icon;
+            const isSelected = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  document.getElementById('discovery-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={cn(
+                  'liquid-glass-card rounded-2xl p-5 text-left flex items-center gap-4 cursor-pointer group',
+                  isSelected && 'ring-2 ring-[#08ADAE]/60 bg-white/90'
+                )}
+              >
+                <div
+                  className={cn(
+                    'w-12 h-12 rounded-2xl bg-gradient-to-br flex items-center justify-center shrink-0 border border-white/80 shadow-xs group-hover:scale-105 transition-transform',
+                    cat.accent
+                  )}
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#08ADAE] transition-colors truncate">
+                    {cat.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{cat.subtitle}</p>
+                </div>
+                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-[#08ADAE] group-hover:translate-x-0.5 transition-all shrink-0" />
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -700,6 +969,49 @@ function MarketplaceContent() {
       </section>
 
       {/* ========================================================================= */}
+      {/* 6. EKOSISTEM FITUR UNGGULAN TAQTIX (LIQUID GLASS SHOWCASE)                */}
+      {/* ========================================================================= */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#08ADAE]" />
+            Ekosistem Lengkap
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+            Lebih Dari Sekadar Pembelian Tiket
+          </h2>
+          <p className="text-slate-500 text-xs sm:text-sm">
+            Dirancang dengan fitur modern untuk pengalaman penonton yang nyaman dan pertumbuhan maksimal bagi Event Organizer.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {ecosystemFeatures.map((feat, idx) => {
+            const Icon = feat.icon;
+            return (
+              <div
+                key={idx}
+                className="liquid-glass-featured rounded-3xl p-6 space-y-4 hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl liquid-glass-teal flex items-center justify-center text-[#08ADAE]">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 liquid-glass-pill px-2.5 py-1 rounded-full">
+                    {feat.badge}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">{feat.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{feat.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
       {/* 7. KEAMANAN & KEANDALAN TEKNOLOGI (SECURITY & RELIABILITY PILLARS)        */}
       {/* ========================================================================= */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
@@ -803,6 +1115,37 @@ function MarketplaceContent() {
                 );
               })}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 8B. METODE PEMBAYARAN TERINTEGRASI (FROSTED GLASS TRUST BAR)              */}
+      {/* ========================================================================= */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="liquid-glass-featured rounded-3xl p-7 sm:p-10 space-y-6 text-center">
+          <div className="space-y-2 max-w-2xl mx-auto">
+            <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
+              <CreditCard className="w-3.5 h-3.5 text-[#08ADAE]" />
+              Pembayaran Instan &amp; Otomatis
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              Didukung Berbagai Metode Pembayaran Resmi
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Verifikasi pembayaran otomatis 24/7 melalui payment gateway terenkripsi. E-ticket terbit seketika begitu pembayaran berhasil.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            {paymentMethods.map((method) => (
+              <span
+                key={method}
+                className="liquid-glass-pill px-4 py-2 rounded-full text-xs font-bold text-slate-700 hover:text-[#08ADAE] hover:border-[#08ADAE]/40 transition-colors"
+              >
+                {method}
+              </span>
+            ))}
           </div>
         </div>
       </section>

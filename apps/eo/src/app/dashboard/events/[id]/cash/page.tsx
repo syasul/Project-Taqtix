@@ -63,8 +63,58 @@ export default function EventCashPage() {
   const fetchCashData = async () => {
     try {
       setLoading(true);
+      setErrorMsg('');
       const res = await apiClient.get(`/organizer/events/${eventId}/cash`);
-      setData(res.data?.data || res.data || null);
+      const payload = res.data?.data ?? res.data ?? {};
+
+      // Normalisasi format response (mendukung format baru & lama secara aman)
+      const rawTransactions: CashTxItem[] = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload.transactions)
+          ? payload.transactions
+          : Array.isArray(payload.data)
+            ? payload.data
+            : [];
+
+      const meta = payload?.meta || res.data?.meta || {};
+      const breakdown = meta?.breakdown || {};
+
+      const totalCash = Number(
+        payload?.totalCash ??
+          meta?.totalCashIn ??
+          rawTransactions.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+      );
+
+      const ticketSales = Number(
+        payload?.byType?.ticketSales ??
+          breakdown?.ticket_sale ??
+          rawTransactions
+            .filter((tx) => tx.type === 'ticket_sale')
+            .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+      );
+
+      const facilitySales = Number(
+        payload?.byType?.facilitySales ??
+          (Number(breakdown?.facility_sale || 0) + Number(breakdown?.merchandise_sale || 0)),
+      );
+
+      const other = Number(
+        payload?.byType?.other ??
+          breakdown?.other ??
+          rawTransactions
+            .filter((tx) => tx.type === 'other')
+            .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0),
+      );
+
+      setData({
+        totalCash,
+        byType: {
+          ticketSales,
+          facilitySales,
+          other,
+        },
+        transactions: rawTransactions,
+      });
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.message || 'Gagal memuat data kas event');
     } finally {
@@ -200,6 +250,13 @@ export default function EventCashPage() {
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2 font-medium">
+          <AlertCircle className="h-4 w-4 text-rose-500 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       {successMsg && (
         <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-xs flex items-center gap-2 font-medium">
           <CheckCircle2 className="h-4 w-4 text-emerald-500" />
@@ -220,7 +277,7 @@ export default function EventCashPage() {
                 Total Kas Tunai
               </span>
               <p className="text-2xl font-black text-emerald-600 mt-2 font-mono">
-                Rp {data.totalCash.toLocaleString('id-ID')}
+                Rp {(data.totalCash ?? 0).toLocaleString('id-ID')}
               </p>
             </div>
 
@@ -229,7 +286,7 @@ export default function EventCashPage() {
                 Dari Tiket (Cash)
               </span>
               <p className="text-xl font-bold text-slate-900 mt-2 font-mono">
-                Rp {data.byType.ticketSales.toLocaleString('id-ID')}
+                Rp {(data.byType?.ticketSales ?? 0).toLocaleString('id-ID')}
               </p>
             </div>
 
@@ -238,7 +295,7 @@ export default function EventCashPage() {
                 Dari Fasilitas / Add-on
               </span>
               <p className="text-xl font-bold text-slate-900 mt-2 font-mono">
-                Rp {data.byType.facilitySales.toLocaleString('id-ID')}
+                Rp {(data.byType?.facilitySales ?? 0).toLocaleString('id-ID')}
               </p>
             </div>
 
@@ -247,7 +304,7 @@ export default function EventCashPage() {
                 Lainnya / Sponsor
               </span>
               <p className="text-xl font-bold text-slate-900 mt-2 font-mono">
-                Rp {data.byType.other.toLocaleString('id-ID')}
+                Rp {(data.byType?.other ?? 0).toLocaleString('id-ID')}
               </p>
             </div>
           </div>

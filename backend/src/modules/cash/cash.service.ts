@@ -73,6 +73,30 @@ export class CashService {
       orderBy: { createdAt: 'desc' },
     });
 
+    // Ambil email pencatat (recordedBy) untuk ditampilkan di tabel buku kas
+    const recorderIds = Array.from(
+      new Set(
+        transactions
+          .map((t) => t.recordedBy)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+    const recorders =
+      recorderIds.length > 0
+        ? await this.prisma.user.findMany({
+            where: { id: { in: recorderIds } },
+            select: { id: true, email: true },
+          })
+        : [];
+    const recorderMap = new Map(recorders.map((u) => [u.id, u.email]));
+
+    const enrichedTransactions = transactions.map((t) => ({
+      ...t,
+      recorder: {
+        email: (t.recordedBy && recorderMap.get(t.recordedBy)) || 'System',
+      },
+    }));
+
     const totalCashIn = transactions.reduce(
       (acc, curr) => acc + curr.amount,
       0,
@@ -94,7 +118,13 @@ export class CashService {
     };
 
     return {
-      data: transactions,
+      totalCash: totalCashIn,
+      byType: {
+        ticketSales: breakdown.ticket_sale,
+        facilitySales: breakdown.facility_sale + breakdown.merchandise_sale,
+        other: breakdown.other,
+      },
+      transactions: enrichedTransactions,
       meta: {
         totalCashIn,
         breakdown,

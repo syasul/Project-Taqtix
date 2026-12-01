@@ -61,6 +61,12 @@ import {
   PricingGlassSection,
   AffiliateRecruitmentSection,
 } from '@/components/home/landing-glass-sections';
+import {
+  ScrollProgressBar,
+  ParallaxAuroraBackdrop,
+  ScrollReveal,
+  BackToTopGlassButton,
+} from '@/components/home/scroll-effects';
 
 interface Event {
   id: string;
@@ -535,11 +541,16 @@ function MarketplaceContent() {
 
 
   return (
-    <div className="space-y-16 pb-20">
+    <div className="space-y-16 pb-20 relative">
+      {/* Global Liquid Glass Scroll Effects */}
+      <ScrollProgressBar />
+      <ParallaxAuroraBackdrop />
+      <BackToTopGlassButton />
+
       {/* ========================================================================= */}
       {/* 1. HERO SECTION (HEADLINE, SEARCH & DISCOVERY)                            */}
       {/* ========================================================================= */}
-      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative">
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto relative z-10">
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto pt-2 sm:pt-6 space-y-6">
           {recentOrder && (
             <Link
@@ -790,11 +801,14 @@ function MarketplaceContent() {
       {/* ========================================================================= */}
       {/* 1D. EVENT TERDEKAT DENGAN COUNTDOWN TIMER REAL-TIME                       */}
       {/* ========================================================================= */}
-      <CountdownSpotlightSection events={events} />
+      <ScrollReveal className="relative z-10">
+        <CountdownSpotlightSection events={events} />
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 2. CARA MUDAH MENDAPATKAN TIKET (4-STEP HOW IT WORKS)                     */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
@@ -839,11 +853,13 @@ function MarketplaceContent() {
           })}
         </div>
       </section>
+      </ScrollReveal>
 
 
       {/* ========================================================================= */}
       {/* 3. SLIDER EVENT PER KOTA / OFFICIAL EVENTS                                */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -908,15 +924,19 @@ function MarketplaceContent() {
           </div>
         )}
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 3B. JELAJAHI KOTA POPULER (VISUAL CITY CARDS)                             */}
       {/* ========================================================================= */}
-      <VisualCityCardsSection events={events} onSelectCity={setSelectedCity} />
+      <ScrollReveal className="relative z-10">
+        <VisualCityCardsSection events={events} onSelectCity={setSelectedCity} />
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 4. STAT COUNTER STRIP (LIQUID GLASS CAPSULE)                               */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="liquid-glass rounded-2xl py-6 px-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center shadow-sm">
           <div className="space-y-1">
@@ -937,10 +957,12 @@ function MarketplaceContent() {
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 5. DISCOVERY & EVENT GRID (SEARCH + PILLS + FROSTED CARDS)                */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section id="discovery-section" className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -1004,17 +1026,25 @@ function MarketplaceContent() {
           </div>
         )}
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 5B. WIDGET CEK TIKET CEPAT + ORGANIZER PILIHAN + KABAR KOMUNITAS          */}
       {/* ========================================================================= */}
-      <QuickTicketLookupSection />
-      <OrganizerSpotlightSection organizers={highlightOrganizers} />
-      <CommunityFeedSection posts={highlightPosts} />
+      <ScrollReveal className="relative z-10">
+        <QuickTicketLookupSection />
+      </ScrollReveal>
+      <ScrollReveal className="relative z-10" delay={60}>
+        <OrganizerSpotlightSection organizers={highlightOrganizers} />
+      </ScrollReveal>
+      <ScrollReveal className="relative z-10" delay={80}>
+        <CommunityFeedSection posts={highlightPosts} />
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 6. EKOSISTEM FITUR UNGGULAN TAQTIX (LIQUID GLASS SHOWCASE)                */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
@@ -1054,10 +1084,12 @@ function MarketplaceContent() {
           })}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 7. KEAMANAN & KEANDALAN TEKNOLOGI (SECURITY & RELIABILITY PILLARS)        */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
@@ -1101,10 +1133,12 @@ function MarketplaceContent() {
           })}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 8. SOLUSI PENYELENGGARA ACARA (EVENT ORGANIZER & PROMOTER HUB)             */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="rounded-3xl liquid-glass p-8 sm:p-12 border border-slate-200/80 shadow-md">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -1162,10 +1196,12 @@ function MarketplaceContent() {
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 8B. METODE PEMBAYARAN TERINTEGRASI (FROSTED GLASS TRUST BAR)              */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="liquid-glass-featured rounded-3xl p-7 sm:p-10 space-y-6 text-center">
           <div className="space-y-2 max-w-2xl mx-auto">
@@ -1193,16 +1229,22 @@ function MarketplaceContent() {
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 8C. TRANSPARANSI PAKET EO & REKRUTMEN PARTNER AFILIASI                    */}
       {/* ========================================================================= */}
-      <PricingGlassSection />
-      <AffiliateRecruitmentSection />
+      <ScrollReveal className="relative z-10">
+        <PricingGlassSection />
+      </ScrollReveal>
+      <ScrollReveal className="relative z-10" delay={60}>
+        <AffiliateRecruitmentSection />
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 9. PANDUAN & CHECKLIST HARI-H (EVENT DAY CHECKLIST)                        */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
@@ -1241,10 +1283,12 @@ function MarketplaceContent() {
           ))}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 10. TESTIMONI & ULASAN PENGGUNA (SOCIAL PROOF)                             */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-flex items-center gap-1.5">
@@ -1287,10 +1331,12 @@ function MarketplaceContent() {
           ))}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 11. FAQS ACCORDION (FROSTED LIQUID GLASS ROWS)                            */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto space-y-6">
         <div className="text-center space-y-2">
           <div className="liquid-glass-pill px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider text-slate-700 inline-block">
@@ -1339,10 +1385,12 @@ function MarketplaceContent() {
           })}
         </div>
       </section>
+      </ScrollReveal>
 
       {/* ========================================================================= */}
       {/* 12. CALL TO ACTION (SMOKED LIQUID GLASS CONTAINER)                        */}
       {/* ========================================================================= */}
+      <ScrollReveal className="relative z-10">
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="rounded-3xl liquid-glass-dark text-white p-8 sm:p-14 text-center border border-white/15 shadow-2xl relative overflow-hidden">
           {/* Subtle Top Specular Glass Reflection */}
@@ -1381,6 +1429,7 @@ function MarketplaceContent() {
           </div>
         </div>
       </section>
+      </ScrollReveal>
     </div>
   );
 }

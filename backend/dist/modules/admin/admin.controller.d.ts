@@ -24,8 +24,27 @@ export declare class AdminController {
             };
             recentSales: {
                 name: string;
+                rangeLabel: string;
                 sales: number;
+                orderCount: number;
                 revenue: number;
+                platformFee: number;
+            }[];
+            weeklySales: {
+                name: string;
+                rangeLabel: string;
+                sales: number;
+                orderCount: number;
+                revenue: number;
+                platformFee: number;
+            }[];
+            monthlySales: {
+                name: string;
+                rangeLabel: string;
+                sales: number;
+                orderCount: number;
+                revenue: number;
+                platformFee: number;
             }[];
             totalOrganizers: number;
             activeOrganizers: number;

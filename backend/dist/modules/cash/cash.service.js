@@ -62,6 +62,22 @@ let CashService = class CashService {
             where: { eventId },
             orderBy: { createdAt: 'desc' },
         });
+        const recorderIds = Array.from(new Set(transactions
+            .map((t) => t.recordedBy)
+            .filter((id) => Boolean(id))));
+        const recorders = recorderIds.length > 0
+            ? await this.prisma.user.findMany({
+                where: { id: { in: recorderIds } },
+                select: { id: true, email: true },
+            })
+            : [];
+        const recorderMap = new Map(recorders.map((u) => [u.id, u.email]));
+        const enrichedTransactions = transactions.map((t) => ({
+            ...t,
+            recorder: {
+                email: (t.recordedBy && recorderMap.get(t.recordedBy)) || 'System',
+            },
+        }));
         const totalCashIn = transactions.reduce((acc, curr) => acc + curr.amount, 0);
         const breakdown = {
             ticket_sale: transactions
@@ -78,7 +94,13 @@ let CashService = class CashService {
                 .reduce((acc, t) => acc + t.amount, 0),
         };
         return {
-            data: transactions,
+            totalCash: totalCashIn,
+            byType: {
+                ticketSales: breakdown.ticket_sale,
+                facilitySales: breakdown.facility_sale + breakdown.merchandise_sale,
+                other: breakdown.other,
+            },
+            transactions: enrichedTransactions,
             meta: {
                 totalCashIn,
                 breakdown,

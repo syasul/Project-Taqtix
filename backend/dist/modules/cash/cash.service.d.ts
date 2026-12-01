@@ -17,7 +17,16 @@ export declare class CashService {
         recordedBy: string;
     }>;
     getEventCash(eventId: string, userId: string): Promise<{
-        data: {
+        totalCash: number;
+        byType: {
+            ticketSales: number;
+            facilitySales: number;
+            other: number;
+        };
+        transactions: {
+            recorder: {
+                email: string;
+            };
             type: string;
             id: string;
             createdAt: Date;

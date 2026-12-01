@@ -47,15 +47,18 @@ const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
 const config_1 = require("@nestjs/config");
 const jwt_1 = require("@nestjs/jwt");
+const system_settings_service_1 = require("../system-settings/system-settings.service");
 const crypto = __importStar(require("crypto"));
 let PosService = class PosService {
     prisma;
     configService;
     jwtService;
-    constructor(prisma, configService, jwtService) {
+    systemSettingsService;
+    constructor(prisma, configService, jwtService, systemSettingsService) {
         this.prisma = prisma;
         this.configService = configService;
         this.jwtService = jwtService;
+        this.systemSettingsService = systemSettingsService;
     }
     async getOrganizerOrThrow(userId) {
         const member = await this.prisma.organizerMember.findFirst({
@@ -128,6 +131,10 @@ let PosService = class PosService {
         }, { secret: qrSecret });
     }
     async createTransaction(eventId, dto, cashierUserId) {
+        const isPosEnabled = await this.systemSettingsService.isFeatureEnabled('ALLOW_POS_CASH', false);
+        if (!isPosEnabled) {
+            throw new common_1.ForbiddenException('Fitur Point of Sales (POS) & Kasir sedang dinonaktifkan oleh Main Admin.');
+        }
         await this.verifyEventOwnership(eventId, cashierUserId);
         if (!dto.items || dto.items.length === 0) {
             throw new common_1.BadRequestException('Daftar item belanja POS tidak boleh kosong.');
@@ -317,6 +324,7 @@ exports.PosService = PosService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
         config_1.ConfigService,
-        jwt_1.JwtService])
+        jwt_1.JwtService,
+        system_settings_service_1.SystemSettingsService])
 ], PosService);
 //# sourceMappingURL=pos.service.js.map

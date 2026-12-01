@@ -2,11 +2,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { CreatePosTransactionDto } from './dto/create-pos-transaction.dto';
+import { SystemSettingsService } from '../system-settings/system-settings.service';
 export declare class PosService {
     private readonly prisma;
     private readonly configService;
     private readonly jwtService;
-    constructor(prisma: PrismaService, configService: ConfigService, jwtService: JwtService);
+    private readonly systemSettingsService;
+    constructor(prisma: PrismaService, configService: ConfigService, jwtService: JwtService, systemSettingsService: SystemSettingsService);
     private getOrganizerOrThrow;
     private verifyEventOwnership;
     private generateQrPayload;

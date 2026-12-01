@@ -74,7 +74,7 @@ let SystemSettingsService = SystemSettingsService_1 = class SystemSettingsServic
             this.isFeatureEnabled('ALLOW_AFFILIATES_PROGRAM', true),
             this.isFeatureEnabled('ALLOW_TICKET_TRANSFER', true),
             this.isFeatureEnabled('ALLOW_EO_FEED', true),
-            this.isFeatureEnabled('ALLOW_POS_CASH', true),
+            this.isFeatureEnabled('ALLOW_POS_CASH', false),
             this.isFeatureEnabled('ALLOW_CUSTOM_FIELDS', true),
             this.isFeatureEnabled('ALLOW_DOORPRIZE', true),
         ]);

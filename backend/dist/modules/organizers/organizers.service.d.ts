@@ -100,7 +100,7 @@ export declare class OrganizersService {
             portalUrl: string;
         };
     }>;
-    toggleFollow(slug: string, dto: FollowOrganizerDto, userId?: string): Promise<{
+    toggleFollow(slug: string, dto: FollowOrganizerDto, userId?: string, userEmail?: string): Promise<{
         isFollowing: boolean;
         followerCount: number;
         message: string;

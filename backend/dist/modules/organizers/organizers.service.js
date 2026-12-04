@@ -195,7 +195,7 @@ let OrganizersService = class OrganizersService {
             },
         };
     }
-    async toggleFollow(slug, dto, userId) {
+    async toggleFollow(slug, dto, userId, userEmail) {
         const org = await this.prisma.organizer.findUnique({
             where: { slug },
             select: { id: true },
@@ -203,7 +203,10 @@ let OrganizersService = class OrganizersService {
         if (!org) {
             throw new common_1.NotFoundException('Organizer tidak ditemukan');
         }
-        const email = dto.email.toLowerCase().trim();
+        const email = (userEmail || dto.email || '').toLowerCase().trim();
+        if (!email) {
+            throw new common_1.BadRequestException('Email akun diperlukan untuk mengikuti organizer');
+        }
         const existing = await this.prisma.organizerFollower.findUnique({
             where: {
                 organizerId_email: {

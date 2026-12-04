@@ -105,7 +105,7 @@ export declare class OrganizersController {
             };
         };
     }>;
-    toggleFollow(slug: string, dto: FollowOrganizerDto): Promise<{
+    toggleFollow(slug: string, dto: FollowOrganizerDto, userId: string, userEmail: string): Promise<{
         isFollowing: boolean;
         followerCount: number;
         message: string;

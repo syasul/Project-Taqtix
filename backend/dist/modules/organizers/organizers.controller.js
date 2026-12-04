@@ -33,8 +33,8 @@ let OrganizersController = class OrganizersController {
         const data = await this.organizersService.getPublicOrganizer(slug);
         return { success: true, data };
     }
-    async toggleFollow(slug, dto) {
-        const data = await this.organizersService.toggleFollow(slug, dto);
+    async toggleFollow(slug, dto, userId, userEmail) {
+        const data = await this.organizersService.toggleFollow(slug, dto, userId, userEmail);
         return { success: true, ...data };
     }
     async checkFollowing(slug, email) {
@@ -85,13 +85,15 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], OrganizersController.prototype, "getPublicOrganizer", null);
 __decorate([
-    (0, public_decorator_1.Public)(),
     (0, common_1.Post)('public/:slug/follow'),
-    (0, swagger_1.ApiOperation)({ summary: 'Toggle follow / unfollow organizer oleh pembeli / pengunjung' }),
+    (0, swagger_1.ApiBearerAuth)(),
+    (0, swagger_1.ApiOperation)({ summary: 'Toggle follow / unfollow organizer (wajib login)' }),
     __param(0, (0, common_1.Param)('slug')),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, current_user_decorator_1.CurrentUser)('id')),
+    __param(3, (0, current_user_decorator_1.CurrentUser)('email')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, follow_organizer_dto_1.FollowOrganizerDto]),
+    __metadata("design:paramtypes", [String, follow_organizer_dto_1.FollowOrganizerDto, String, String]),
     __metadata("design:returntype", Promise)
 ], OrganizersController.prototype, "toggleFollow", null);
 __decorate([

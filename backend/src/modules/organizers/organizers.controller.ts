@@ -40,14 +40,16 @@ export class OrganizersController {
     return { success: true, data };
   }
 
-  @Public()
   @Post('public/:slug/follow')
-  @ApiOperation({ summary: 'Toggle follow / unfollow organizer oleh pembeli / pengunjung' })
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Toggle follow / unfollow organizer (wajib login)' })
   async toggleFollow(
     @Param('slug') slug: string,
     @Body() dto: FollowOrganizerDto,
+    @CurrentUser('id') userId: string,
+    @CurrentUser('email') userEmail: string,
   ) {
-    const data = await this.organizersService.toggleFollow(slug, dto);
+    const data = await this.organizersService.toggleFollow(slug, dto, userId, userEmail);
     return { success: true, ...data };
   }
 

@@ -1,4 +1,4 @@
 export declare class FollowOrganizerDto {
-    email: string;
+    email?: string;
     name?: string;
 }

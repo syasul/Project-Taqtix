@@ -18,9 +18,9 @@ class FollowOrganizerDto {
 }
 exports.FollowOrganizerDto = FollowOrganizerDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'fan@example.com' }),
+    (0, swagger_1.ApiPropertyOptional)({ example: 'fan@example.com' }),
     (0, class_validator_1.IsEmail)({}, { message: 'Format email tidak valid' }),
-    (0, class_validator_1.IsNotEmpty)({ message: 'Email tidak boleh kosong' }),
+    (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], FollowOrganizerDto.prototype, "email", void 0);
 __decorate([

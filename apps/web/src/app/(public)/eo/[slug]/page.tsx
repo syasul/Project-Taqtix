@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -40,15 +40,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
 // Custom TikTok Icon
@@ -66,23 +57,12 @@ export default function OrganizerPublicPage() {
   const params = useParams();
   const slug = params?.slug as string;
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
   const queryClient = useQueryClient();
 
-  const [followModalOpen, setFollowModalOpen] = useState(false);
-  const [followerEmail, setFollowerEmail] = useState('');
-  const [followerName, setFollowerName] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
-
-  // Load stored follower email from localStorage if available
-  useEffect(() => {
-    if (user?.email) {
-      setFollowerEmail(user.email);
-    } else {
-      const stored = localStorage.getItem('taqtix_follower_email');
-      if (stored) setFollowerEmail(stored);
-    }
-  }, [user]);
+  const followerEmail = user?.email || '';
+  const isLoggedIn = Boolean(accessToken && followerEmail);
 
   // Fetch Organizer Public Data
   const {
@@ -98,7 +78,7 @@ export default function OrganizerPublicPage() {
     enabled: !!slug,
   });
 
-  // Check Follow Status
+  // Check Follow Status (hanya saat user sudah login)
   const { data: followStatus } = useQuery({
     queryKey: ['organizer-is-following', slug, followerEmail],
     queryFn: async () => {
@@ -108,7 +88,7 @@ export default function OrganizerPublicPage() {
       });
       return res.data;
     },
-    enabled: !!slug && !!followerEmail,
+    enabled: !!slug && isLoggedIn,
   });
 
   // Check Platform Feature Flags
@@ -132,42 +112,35 @@ export default function OrganizerPublicPage() {
 
   // Toggle Follow Mutation
   const followMutation = useMutation({
-    mutationFn: async (payload: { email: string; name?: string }) => {
+    mutationFn: async (payload: { email?: string; name?: string }) => {
       const res = await apiClient.post(`/organizers/public/${slug}/follow`, payload);
       return res.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['organizer-public', slug] });
       queryClient.invalidateQueries({ queryKey: ['organizer-is-following', slug, followerEmail] });
-      if (followerEmail) {
-        localStorage.setItem('taqtix_follower_email', followerEmail);
-      }
-      setFollowModalOpen(false);
       toast.success(data.message || (data.isFollowing ? 'Berhasil mengikuti organizer!' : 'Berhenti mengikuti organizer'));
     },
     onError: (err: any) => {
+      if (err.response?.status === 401) {
+        toast.info('Silakan masuk atau daftar akun TAQtix terlebih dahulu.');
+        router.push(`/login?redirect=${encodeURIComponent(`/eo/${slug}`)}`);
+        return;
+      }
       toast.error(err.response?.data?.message || 'Gagal mengubah status mengikuti');
     },
   });
 
   const handleFollowClick = () => {
-    if (followerEmail) {
-      // Direct toggle if email already known
-      followMutation.mutate({ email: followerEmail, name: followerName || (user as any)?.name });
-    } else {
-      setFollowModalOpen(true);
-    }
-  };
-
-  const handleModalFollowSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!followerEmail.trim()) {
-      toast.error('Silakan masukkan email Anda');
+    if (!isLoggedIn) {
+      toast.info('Silakan masuk atau daftar akun TAQtix terlebih dahulu untuk mengikuti penyelenggara.');
+      router.push(`/login?redirect=${encodeURIComponent(`/eo/${slug}`)}`);
       return;
     }
+
     followMutation.mutate({
-      email: followerEmail.trim(),
-      name: followerName.trim() || undefined,
+      email: followerEmail,
+      name: (user as any)?.name || undefined,
     });
   };
 
@@ -721,72 +694,6 @@ export default function OrganizerPublicPage() {
         </TabsContent>
         )}
       </Tabs>
-
-      {/* ============================================================ */}
-      {/* MODAL: FOLLOW ORGANIZER VIA EMAIL */}
-      {/* ============================================================ */}
-      <Dialog open={followModalOpen} onOpenChange={setFollowModalOpen}>
-        <DialogContent className="max-w-md rounded-2xl p-6">
-          <DialogHeader className="space-y-2">
-            <DialogTitle className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[#08ADAE]" />
-              Ikuti {organizer.name}
-            </DialogTitle>
-            <DialogDescription className="text-slate-500 text-sm">
-              Dapatkan pembaruan langsung tentang rilis tiket, promo spesial, dan kabar event berikutnya melalui email Anda.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleModalFollowSubmit} className="space-y-4 pt-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="followerEmail" className="text-xs font-semibold text-slate-700">
-                Alamat Email <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="followerEmail"
-                type="email"
-                required
-                placeholder="nama@email.com"
-                value={followerEmail}
-                onChange={(e) => setFollowerEmail(e.target.value)}
-                className="rounded-xl border-slate-300"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="followerName" className="text-xs font-semibold text-slate-700">
-                Nama Lengkap (Opsional)
-              </Label>
-              <Input
-                id="followerName"
-                type="text"
-                placeholder="Contoh: Budi Santoso"
-                value={followerName}
-                onChange={(e) => setFollowerName(e.target.value)}
-                className="rounded-xl border-slate-300"
-              />
-            </div>
-
-            <div className="pt-2 flex justify-end gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setFollowModalOpen(false)}
-                className="rounded-xl border-slate-300"
-              >
-                Batal
-              </Button>
-              <Button
-                type="submit"
-                disabled={followMutation.isPending}
-                className="rounded-xl bg-[#08ADAE] hover:bg-[#068e8f] text-white font-semibold"
-              >
-                {followMutation.isPending ? 'Menyimpan...' : 'Ikuti Sekarang'}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

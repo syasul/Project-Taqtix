@@ -1,11 +1,11 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 
 export class FollowOrganizerDto {
-  @ApiProperty({ example: 'fan@example.com' })
+  @ApiPropertyOptional({ example: 'fan@example.com' })
   @IsEmail({}, { message: 'Format email tidak valid' })
-  @IsNotEmpty({ message: 'Email tidak boleh kosong' })
-  email!: string;
+  @IsOptional()
+  email?: string;
 
   @ApiPropertyOptional({ example: 'Budi Santoso' })
   @IsString()

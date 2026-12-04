@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import Sidebar from '@/components/layout/sidebar';
-import { Loader2, ShieldAlert, Menu, LogOut } from 'lucide-react';
+import { Loader2, ShieldAlert, Menu, LogOut, PlusCircle, Calendar } from 'lucide-react';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -151,18 +152,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
 
             {/* Desktop Environment Context */}
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-500 font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                LIVE
+              </span>
               <span className="font-mono text-slate-700 font-semibold">partner.taqtix.id</span>
               <span className="text-slate-300">/</span>
-              <span className="text-slate-500 font-normal">Organizer Workspace</span>
+              <span className="text-slate-500 font-medium">Organizer Workspace</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/dashboard/events"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition"
+            >
+              <Calendar className="w-3.5 h-3.5 text-slate-500" />
+              <span>Semua Event</span>
+            </Link>
+            <Link
+              href="/dashboard/events/new"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#08B4B5] hover:bg-[#079b9c] text-white text-xs font-bold transition shadow-2xs"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Buat Event</span>
+            </Link>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <span className="hidden lg:inline text-slate-400 font-mono text-[11px]">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 text-xs font-semibold text-slate-600">
+              <span className="hidden lg:inline text-slate-500 font-mono text-[11px] max-w-[180px] truncate">
                 {user?.email}
               </span>
               <button

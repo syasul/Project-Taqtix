@@ -121,7 +121,7 @@ export default function AdminLayoutWrapper({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Header */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0">
+        <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 flex items-center justify-between px-4 md:px-8 shrink-0 sticky top-0 z-30">
           <div className="flex items-center gap-3">
             {/* Mobile Sidebar Hamburger Toggle Button */}
             <button
@@ -148,16 +148,31 @@ export default function AdminLayoutWrapper({
             </Link>
 
             {/* Desktop Environment Context */}
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-500 font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                LIVE
+              </span>
               <span className="font-mono text-slate-700 font-semibold">core.taqtix.id</span>
               <span className="text-slate-300">/</span>
-              <span className="text-slate-500 font-normal">Superadmin Console</span>
+              <span className="text-slate-500 font-medium">Main Admin Console</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/70">
+            <Link
+              href="/events"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200 transition"
+            >
+              Event Moderation
+            </Link>
+            <Link
+              href="/settlements"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#08B4B5]/10 hover:bg-[#08B4B5]/15 text-[#0f766e] text-xs font-semibold border border-[#08B4B5]/25 transition"
+            >
+              Settlement
+            </Link>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-2xs">
               <ShieldCheck className="w-3.5 h-3.5 text-[#08B4B5]" />
               <span>Superadmin</span>
             </div>
@@ -165,7 +180,7 @@ export default function AdminLayoutWrapper({
         </header>
 
         {/* Page children */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto min-h-0 min-w-0 bg-[#FAFAFA]">
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto min-h-0 min-w-0 bg-slate-50/70">
           {children}
         </main>
       </div>

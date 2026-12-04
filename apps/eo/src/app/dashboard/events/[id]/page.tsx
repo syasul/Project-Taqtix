@@ -34,12 +34,12 @@ import { Progress } from '@/components/ui/progress';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { cn } from '@/lib/utils';
 import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer 
 } from 'recharts';
 
@@ -88,7 +88,7 @@ export default function EventOverviewWorkspacePage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="w-full max-w-[1440px] mx-auto space-y-6">
       <Breadcrumb items={breadcrumbs} />
 
       {isLoading ? (
@@ -451,45 +451,53 @@ export default function EventOverviewWorkspacePage() {
               </div>
             ) : (
               <div className="h-64 w-full pt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={overview.trends} margin={{ top: 10, right: 10, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                    <XAxis 
-                      dataKey="month" 
-                      stroke="#94a3b8" 
-                      fontSize={11} 
-                      tickLine={false} 
-                      axisLine={{ stroke: '#f1f5f9' }}
-                    />
-                    <YAxis 
-                      stroke="#94a3b8" 
-                      fontSize={11} 
-                      tickLine={false}
-                      axisLine={false}
-                      tickFormatter={(v) => `Rp${v >= 1000000 ? `${(v/1000000).toFixed(0)}M` : (v >= 1000 ? `${(v/1000).toFixed(0)}K` : v)}`}
-                    />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: '#ffffff', 
-                        borderColor: '#e2e8f0', 
-                        borderRadius: '0.75rem', 
-                        boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                        fontSize: '12px'
-                      }}
-                      labelStyle={{ color: '#0f172a', fontWeight: 'bold' }}
-                      itemStyle={{ color: '#08B4B5', fontWeight: 'bold' }}
-                      formatter={(value: any) => [formatRupiah(Number(value)), 'Revenue']}
-                    />
-                    <Line 
-                      type="monotone" 
-                      dataKey="revenue" 
-                      stroke="#08B4B5" 
-                      strokeWidth={3}
-                      dot={{ r: 4, fill: '#08B4B5', strokeWidth: 2, stroke: '#ffffff' }}
-                      activeDot={{ r: 6, fill: '#08B4B5' }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={overview.trends} margin={{ top: 10, right: 10, left: 10, bottom: 5 }}>
+                      <defs>
+                        <linearGradient id="eventOverviewGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#08B4B5" stopOpacity={0.28} />
+                          <stop offset="95%" stopColor="#08B4B5" stopOpacity={0.0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                      <XAxis 
+                        dataKey="month" 
+                        stroke="#94a3b8" 
+                        fontSize={11} 
+                        tickLine={false} 
+                        axisLine={{ stroke: '#f1f5f9' }}
+                      />
+                      <YAxis 
+                        stroke="#94a3b8" 
+                        fontSize={11} 
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(v) => `Rp${v >= 1000000 ? `${(v/1000000).toFixed(0)}M` : (v >= 1000 ? `${(v/1000).toFixed(0)}K` : v)}`}
+                      />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: '#0f172a', 
+                          borderColor: '#1e293b', 
+                          borderRadius: '0.75rem', 
+                          boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.25)',
+                          fontSize: '12px',
+                          color: '#ffffff'
+                        }}
+                        labelStyle={{ color: '#2dd4bf', fontWeight: 'bold' }}
+                        itemStyle={{ color: '#ffffff', fontWeight: 'bold' }}
+                        formatter={(value: any) => [formatRupiah(Number(value)), 'Revenue']}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="revenue" 
+                        stroke="#08B4B5" 
+                        strokeWidth={3}
+                        fill="url(#eventOverviewGrad)"
+                        dot={{ r: 4, fill: '#08B4B5', strokeWidth: 2, stroke: '#ffffff' }}
+                        activeDot={{ r: 6, fill: '#08B4B5' }}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
               </div>
             )}
           </Card>

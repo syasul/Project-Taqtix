@@ -145,7 +145,7 @@ export class DashboardService implements OnModuleInit {
       return this.calculateEventOverview(userId, eventId);
     }
 
-    const cacheKey = `dashboard:overview:${userId}`;
+    const cacheKey = `dashboard:overview:v2:${userId}`;
     if (this.redis) {
       try {
         const cachedData = await this.redis.get(cacheKey);
@@ -323,43 +323,78 @@ export class DashboardService implements OnModuleInit {
 
     const events = await this.prisma.event.findMany({
       where: { organizerId },
+      include: {
+        ticketCategories: {
+          select: { quota: true },
+        },
+      },
+      orderBy: { startDate: 'desc' },
     });
 
     const eventIds = events.map((e) => e.id);
 
-    const paidOrders = await this.prisma.order.findMany({
-      where: {
-        eventId: { in: eventIds },
-        status: OrderStatus.PAID,
-      },
-      include: {
-        orderItems: true,
-      },
-    });
+    const [paidOrders, pendingTransactions, checkInCount, totalWorkforce, workforcePresent] =
+      await Promise.all([
+        this.prisma.order.findMany({
+          where: {
+            eventId: { in: eventIds },
+            status: OrderStatus.PAID,
+          },
+          include: {
+            orderItems: true,
+            event: {
+              select: { id: true, title: true },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        }),
+        this.prisma.order.count({
+          where: {
+            eventId: { in: eventIds },
+            status: OrderStatus.PENDING,
+          },
+        }),
+        this.prisma.ticket.count({
+          where: {
+            eventId: { in: eventIds },
+            OR: [
+              { status: TicketStatus.CHECKED_IN },
+              { checkedInAt: { not: null } },
+            ],
+          },
+        }),
+        this.prisma.workforceMember.count({
+          where: { eventId: { in: eventIds } },
+        }),
+        this.prisma.workforceMember.count({
+          where: {
+            eventId: { in: eventIds },
+            status: 'present',
+          },
+        }),
+      ]);
 
     const totalRevenue = paidOrders.reduce((sum, o) => sum + o.totalAmount, 0);
     const ticketsSold = paidOrders.reduce(
       (sum, o) => sum + o.orderItems.reduce((acc, item) => acc + item.qty, 0),
       0,
     );
+    const totalQuota = events.reduce(
+      (sum, ev) => sum + ev.ticketCategories.reduce((cSum, c) => cSum + c.quota, 0),
+      0,
+    );
+    const remainingQuota = Math.max(0, totalQuota - ticketsSold);
+    const publishedEvents = events.filter((e) => e.status === EventStatus.PUBLISHED).length;
+    const draftEvents = events.filter((e) => e.status === EventStatus.DRAFT).length;
 
     // Event berjalan hari ini (published dan sekarang di antara start & end)
     const now = new Date();
-    const runningEventsCount = await this.prisma.event.count({
-      where: {
-        organizerId,
-        status: EventStatus.PUBLISHED,
-        startDate: { lte: now },
-        endDate: { gte: now },
-      },
-    });
-
-    const workforcePresent = await this.prisma.workforceMember.count({
-      where: {
-        eventId: { in: eventIds },
-        status: 'present',
-      },
-    });
+    const runningEventsCount = events.filter(
+      (e) =>
+        e.status === EventStatus.PUBLISHED &&
+        new Date(e.startDate) <= now &&
+        new Date(e.endDate) >= now,
+    ).length;
 
     // Hitung trends pendapatan per bulan (6 bulan terakhir)
     const monthlyTrends: Record<string, number> = {};
@@ -390,12 +425,68 @@ export class DashboardService implements OnModuleInit {
       revenue: monthlyTrends[month],
     }));
 
+    const eventStatsMap = new Map<string, { revenue: number; ticketsSold: number; orders: number }>();
+    for (const order of paidOrders) {
+      const current = eventStatsMap.get(order.eventId) || { revenue: 0, ticketsSold: 0, orders: 0 };
+      const qty = order.orderItems.reduce((acc, item) => acc + item.qty, 0);
+      current.revenue += order.totalAmount;
+      current.ticketsSold += qty;
+      current.orders += 1;
+      eventStatsMap.set(order.eventId, current);
+    }
+
+    const eventPerformance = events
+      .map((ev) => {
+        const stats = eventStatsMap.get(ev.id) || { revenue: 0, ticketsSold: 0, orders: 0 };
+        const quota = ev.ticketCategories.reduce((cSum, c) => cSum + c.quota, 0);
+        return {
+          id: ev.id,
+          title: ev.title,
+          slug: ev.slug,
+          status: ev.status,
+          startDate: ev.startDate,
+          location: ev.location,
+          totalQuota: quota,
+          ticketsSold: stats.ticketsSold,
+          revenue: stats.revenue,
+          ordersCount: stats.orders,
+        };
+      })
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 6);
+
+    const recentTransactions = paidOrders.slice(0, 6).map((o) => {
+      const firstItem = o.orderItems[0];
+      return {
+        id: o.id,
+        orderNumber: o.id.slice(0, 8).toUpperCase(),
+        eventId: o.eventId,
+        eventTitle: o.event?.title || 'Event',
+        customerName: firstItem?.attendeeName || 'Tamu',
+        customerEmail: firstItem?.attendeeEmail || '-',
+        totalAmount: o.totalAmount,
+        createdAt: o.createdAt,
+        ticketsCount: o.orderItems.reduce((sum, item) => sum + item.qty, 0),
+      };
+    });
+
     return {
       totalRevenue,
       ticketsSold,
+      totalQuota,
+      remainingQuota,
       activeEvents: runningEventsCount,
+      totalEvents: events.length,
+      publishedEvents,
+      draftEvents,
+      completedTransactions: paidOrders.length,
+      pendingTransactions,
+      checkInCount,
       workforcePresent,
+      totalWorkforce,
       trends,
+      eventPerformance,
+      recentTransactions,
     };
   }
 

@@ -269,11 +269,11 @@ export default function OrganizerPublicPage() {
         </div>
 
         {/* Profile Card Header */}
-        <div className="relative px-6 sm:px-8 pb-8 pt-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 -mt-16 sm:-mt-20">
-            {/* Logo Avatar */}
-            <div className="flex items-end gap-5">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center flex-shrink-0 bg-slate-50">
+        <div className="relative px-6 sm:px-8 pb-8 pt-4 sm:pt-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            {/* Logo Avatar (only avatar overlaps banner) + Name below banner */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
+              <div className="-mt-16 sm:-mt-20 w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white border-4 border-white shadow-lg overflow-hidden flex items-center justify-center flex-shrink-0 bg-slate-50">
                 {organizer.logoUrl ? (
                   <img
                     src={organizer.logoUrl}
@@ -288,12 +288,12 @@ export default function OrganizerPublicPage() {
               </div>
 
               {/* Name & Badge */}
-              <div className="space-y-1 mb-1">
+              <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                     {organizer.name}
                   </h1>
-                  <CheckCircle2 className="w-6 h-6 text-[#08ADAE] fill-teal-50" />
+                  <CheckCircle2 className="w-6 h-6 text-[#08ADAE] fill-teal-50 shrink-0" />
                 </div>
                 <p className="text-sm text-slate-500 font-medium">@{organizer.slug}</p>
               </div>

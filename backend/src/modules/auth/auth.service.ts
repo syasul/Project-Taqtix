@@ -126,8 +126,10 @@ export class AuthService {
       throw new UnauthorizedException('Kredensial login salah');
     }
 
-    if (user.role !== 'gate_staff') {
-      throw new UnauthorizedException('Akses ditolak: Hanya untuk gate_staff');
+    if (user.role !== 'gate_staff' && user.role !== 'organizer') {
+      throw new UnauthorizedException(
+        'Akses ditolak: Hanya untuk akun Gate Staff atau Organizer',
+      );
     }
 
     // Jika deviceId dikirim, periksa jika user sedang aktif di device lain

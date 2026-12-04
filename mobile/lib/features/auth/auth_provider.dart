@@ -78,7 +78,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
 
       final data = response.data;
-      if (data != null && data['success'] == true) {
+      if (data is Map && data['success'] == true) {
         final token = data['data']['accessToken'] as String;
         final storage = ref.read(secureStorageProvider);
         await storage.write(key: 'gate_token', value: token);
@@ -88,17 +88,51 @@ class AuthNotifier extends StateNotifier<AuthState> {
         state = AuthState.authenticated(userEmail ?? email);
         return true;
       } else {
-        final message = data?['error']?['message'] ?? 'Email atau password salah';
+        final message = _extractErrorMessage(data) ?? 'Email atau password salah';
         state = AuthState.unauthenticated(error: message);
         return false;
       }
     } on DioException catch (e) {
-      final message = e.response?.data?['error']?['message'] ?? 'Gagal menghubungi server';
+      final message = _formatDioError(e);
       state = AuthState.unauthenticated(error: message);
       return false;
     } catch (e) {
-      state = AuthState.unauthenticated(error: 'Terjadi kesalahan sistem');
+      state = AuthState.unauthenticated(error: 'Terjadi kesalahan sistem: $e');
       return false;
+    }
+  }
+
+  String? _extractErrorMessage(dynamic data) {
+    if (data is Map) {
+      final errObj = data['error'];
+      if (errObj is Map && errObj['message'] != null) {
+        return errObj['message'].toString();
+      }
+      if (data['message'] != null) {
+        return data['message'].toString();
+      }
+    }
+    return null;
+  }
+
+  String _formatDioError(DioException e) {
+    final serverMsg = _extractErrorMessage(e.response?.data);
+    if (serverMsg != null && serverMsg.isNotEmpty) {
+      return serverMsg;
+    }
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'Koneksi ke server timeout. Periksa jaringan internet Anda.';
+      case DioExceptionType.connectionError:
+        return 'Tidak dapat terhubung ke server (${ApiEndpoints.baseUrl}). Periksa koneksi internet Anda.';
+      case DioExceptionType.badCertificate:
+        return 'Sertifikat SSL server tidak valid atau waktu perangkat salah.';
+      case DioExceptionType.badResponse:
+        return 'Server merespons error (${e.response?.statusCode ?? '-'}).';
+      default:
+        return 'Gagal menghubungi server (${e.type.name}).';
     }
   }
 

@@ -29,7 +29,6 @@ class ScannerService {
         final response = await dio.post(
           ApiEndpoints.scan,
           data: {
-            'eventId': eventId,
             'qrPayload': qrPayload,
             'action': action,
           },
@@ -306,8 +305,7 @@ class ScannerService {
         final response = await dio.post(
           ApiEndpoints.manualCheckin,
           data: {
-            'eventId': eventId,
-            'ticketId': ticketId,
+            'code': ticketId,
             'action': action,
           },
         );

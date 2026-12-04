@@ -130,8 +130,8 @@ let AuthService = class AuthService {
         if (!passwordMatches) {
             throw new common_1.UnauthorizedException('Kredensial login salah');
         }
-        if (user.role !== 'gate_staff') {
-            throw new common_1.UnauthorizedException('Akses ditolak: Hanya untuk gate_staff');
+        if (user.role !== 'gate_staff' && user.role !== 'organizer') {
+            throw new common_1.UnauthorizedException('Akses ditolak: Hanya untuk akun Gate Staff atau Organizer');
         }
         if (dto.deviceId &&
             user.activeDeviceId &&

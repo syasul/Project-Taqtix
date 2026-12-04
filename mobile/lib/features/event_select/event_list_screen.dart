@@ -83,14 +83,23 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
       }
     } on DioException catch (e) {
       if (mounted) {
+        final data = e.response?.data;
+        final serverMsg = data is Map
+            ? (data['error'] is Map
+                ? data['error']['message']?.toString()
+                : data['message']?.toString())
+            : null;
         setState(() {
-          _error = e.response?.data?['error']?['message'] ?? 'Koneksi bermasalah';
+          _error = serverMsg ??
+              (e.type == DioExceptionType.connectionError
+                  ? 'Tidak dapat terhubung ke server (${ApiEndpoints.baseUrl})'
+                  : 'Koneksi bermasalah (${e.type.name})');
         });
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Terjadi kesalahan sistem';
+          _error = 'Terjadi kesalahan sistem: $e';
         });
       }
     } finally {
@@ -137,7 +146,8 @@ class _EventListScreenState extends ConsumerState<EventListScreen> {
           // Insert new ones
           final caches = ticketList.map((item) {
             return TicketCache()
-              ..ticketId = item['ticketId'] as String
+              ..ticketId = (item['ticketId'] ?? '') as String
+              ..qrPayload = (item['qrPayload'] ?? '') as String
               ..eventId = event.id
               ..buyerName = (item['attendeeName'] ?? '') as String
               ..categoryName = (item['ticketCategoryName'] ?? '') as String

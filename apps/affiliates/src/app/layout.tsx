@@ -1,7 +1,14 @@
 import type { Metadata } from 'next';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'sonner';
 import LayoutShell from '@/components/layout-shell';
+
+const poppins = Poppins({
+  variable: '--font-poppins',
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+});
 
 export const metadata: Metadata = {
   title: {
@@ -24,8 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id">
-      <body className="bg-slate-50 text-slate-900 min-h-screen antialiased">
+    <html lang="id" className={`${poppins.variable} antialiased`}>
+      <body className="bg-slate-50 text-slate-900 min-h-screen antialiased font-sans">
         <LayoutShell>{children}</LayoutShell>
         <Toaster richColors position="top-right" />
       </body>

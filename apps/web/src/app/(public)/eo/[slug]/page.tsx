@@ -30,6 +30,7 @@ import {
   UserPlus,
   UserCheck,
   Clock,
+  ArrowUpRight,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
@@ -578,46 +579,52 @@ export default function OrganizerPublicPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
               {posts.map((post: any) => (
-                <Card key={post.id} className="border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col bg-white">
-                  {post.imageUrl && (
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 shrink-0">
+                <article
+                  key={post.id}
+                  className="group rounded-3xl overflow-hidden border border-slate-200/80 bg-white shadow-xs hover:shadow-lg hover:border-teal-200 transition-all duration-300 flex flex-col"
+                >
+                  {post.imageUrl ? (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 shrink-0">
                       <img
                         src={post.imageUrl}
                         alt={post.title}
-                        className="w-full h-full object-cover object-center"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                       />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
                     </div>
+                  ) : (
+                    <div className="h-2 w-full bg-gradient-to-r from-[#08ADAE] to-teal-400 shrink-0" />
                   )}
 
-                  <CardHeader className="pb-2 pt-4 px-5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-[10px] text-[#08ADAE] shrink-0">
-                        {organizer.logoUrl ? (
-                          <img src={organizer.logoUrl} alt={organizer.name} className="w-full h-full object-cover" />
-                        ) : (
-                          organizer.name.substring(0, 2).toUpperCase()
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1">
-                          <span className="font-bold text-xs text-slate-900 truncate">{organizer.name}</span>
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#08ADAE] shrink-0" />
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-[10px] text-[#08ADAE] shrink-0">
+                          {organizer.logoUrl ? (
+                            <img src={organizer.logoUrl} alt={organizer.name} className="w-full h-full object-cover" />
+                          ) : (
+                            organizer.name.substring(0, 2).toUpperCase()
+                          )}
                         </div>
-                        <span className="text-[11px] text-slate-400 block">
-                          {format(new Date(post.createdAt), 'dd MMM yyyy, HH:mm', { locale: localeId })}
-                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1">
+                            <span className="font-bold text-xs text-slate-900 truncate">{organizer.name}</span>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#08ADAE] shrink-0" />
+                          </div>
+                          <span className="text-[11px] text-slate-400 block">
+                            {format(new Date(post.createdAt), 'dd MMM yyyy, HH:mm', { locale: localeId })}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </CardHeader>
 
-                  <CardContent className="px-5 pb-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-1.5">
-                      <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">
-                        {post.title}
-                      </h4>
-                      <p className="text-slate-600 text-xs leading-relaxed line-clamp-3 whitespace-pre-line">
-                        {post.content}
-                      </p>
+                      <div className="space-y-1.5">
+                        <h4 className="text-[15px] font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-[#08ADAE] transition-colors">
+                          {post.title}
+                        </h4>
+                        <p className="text-slate-500 text-xs leading-relaxed line-clamp-3 whitespace-pre-line">
+                          {post.content}
+                        </p>
+                      </div>
                     </div>
 
                     {post.event && (
@@ -626,11 +633,11 @@ export default function OrganizerPublicPage() {
                         className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-semibold text-[#08ADAE] hover:text-[#068e8f] transition-colors"
                       >
                         <span className="truncate">{post.event.title}</span>
-                        <span className="shrink-0">↗</span>
+                        <ArrowUpRight className="w-4 h-4 shrink-0" />
                       </Link>
                     )}
-                  </CardContent>
-                </Card>
+                  </div>
+                </article>
               ))}
             </div>
           )}

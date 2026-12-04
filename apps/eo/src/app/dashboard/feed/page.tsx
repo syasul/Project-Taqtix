@@ -881,7 +881,10 @@ export default function InstagramProfileStudioPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
                   {posts.map((post) => (
-                    <Card key={post.id} className="overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-md transition-all rounded-2xl flex flex-col bg-white">
+                    <article
+                      key={post.id}
+                      className="overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-md transition-all rounded-2xl flex flex-col bg-white group"
+                    >
                       {/* Header Author */}
                       <div className="p-4 flex items-center justify-between border-b border-slate-100">
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -950,13 +953,13 @@ export default function InstagramProfileStudioPage() {
                           <img
                             src={post.imageUrl}
                             alt={post.title}
-                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                         </div>
                       )}
 
                       {/* Content & Caption */}
-                      <CardContent className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+                      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                         <div className="space-y-1.5">
                           <h3
                             onClick={() => setSelectedPost(post)}
@@ -986,8 +989,8 @@ export default function InstagramProfileStudioPage() {
                             </Link>
                           </div>
                         )}
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </article>
                   ))}
                 </div>
               )}

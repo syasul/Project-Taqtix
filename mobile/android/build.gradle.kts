@@ -48,7 +48,7 @@ subprojects {
             if (project.plugins.hasPlugin("com.android.application") || 
                 project.plugins.hasPlugin("com.android.library")) {
                 val android = project.extensions.findByName("android") as? com.android.build.gradle.BaseExtension
-                android?.compileSdkVersion(35)
+                android?.compileSdkVersion(36)
             }
         }
         if (state.executed) {

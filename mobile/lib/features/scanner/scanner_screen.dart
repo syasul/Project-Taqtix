@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -14,14 +15,39 @@ class ScannerScreen extends ConsumerStatefulWidget {
   ConsumerState<ScannerScreen> createState() => _ScannerScreenState();
 }
 
-class _ScannerScreenState extends ConsumerState<ScannerScreen> {
+class _ScannerScreenState extends ConsumerState<ScannerScreen>
+    with WidgetsBindingObserver {
   final MobileScannerController _cameraController = MobileScannerController();
   bool _isProcessing = false;
   bool _isCrewMode = false;
   String _scanAction = 'in'; // 'in' (check-in) or 'out' (check-out)
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted || _isProcessing) return;
+    switch (state) {
+      case AppLifecycleState.resumed:
+        unawaited(_cameraController.start());
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.paused:
+        if (_cameraController.value.isRunning) {
+          unawaited(_cameraController.pause());
+        }
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        break;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _cameraController.dispose();
     super.dispose();
   }
@@ -42,8 +68,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     }
 
     try {
-      // Pause scanner
-      await _cameraController.stop();
+      // Pause scanner while processing & showing result sheet
+      await _cameraController.pause();
 
       final service = ref.read(scannerProvider);
       final result = _isCrewMode
@@ -147,6 +173,23 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
           // Camera scanner view
           MobileScanner(
             controller: _cameraController,
+            placeholderBuilder: (context) => const ColoredBox(
+              color: Colors.black,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(color: Color(0xFF08B4B5)),
+                    SizedBox(height: 16),
+                    Text(
+                      'Membuka kamera...',
+                      style: TextStyle(color: Colors.white70, fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            errorBuilder: (context, error) => _buildCameraErrorView(error),
             onDetect: (capture) {
               final barcodes = capture.barcodes;
               if (barcodes.isNotEmpty) {
@@ -383,18 +426,30 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                 // Flashlight toggle
                 _buildControlButton(
                   icon: Icons.flashlight_on_outlined,
-                  onTap: () => _cameraController.toggleTorch(),
+                  onTap: () async {
+                    if (!_cameraController.value.isRunning) return;
+                    try {
+                      await _cameraController.toggleTorch();
+                    } catch (_) {}
+                  },
                 ),
 
                 // Manual Check-in / Check-out
                 ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    if (_cameraController.value.isRunning) {
+                      await _cameraController.pause();
+                    }
+                    if (!context.mounted) return;
+                    await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (_) => ManualCheckinScreen(action: _scanAction),
                       ),
                     );
+                    if (mounted && !_isProcessing) {
+                      unawaited(_cameraController.start());
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _scanAction == 'out' ? const Color(0xFFEF4444) : const Color(0xFF08B4B5),
@@ -412,12 +467,63 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                 // Flip camera toggle
                 _buildControlButton(
                   icon: Icons.flip_camera_ios_outlined,
-                  onTap: () => _cameraController.switchCamera(),
+                  onTap: () async {
+                    if (!_cameraController.value.isRunning) return;
+                    try {
+                      await _cameraController.switchCamera();
+                    } catch (_) {}
+                  },
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCameraErrorView(MobileScannerException error) {
+    final isPermissionDenied =
+        error.errorCode == MobileScannerErrorCode.permissionDenied;
+    final detailMessage = error.errorDetails?.message;
+    final message = isPermissionDenied
+        ? 'Izin kamera ditolak. Aktifkan izin Kamera di Pengaturan Aplikasi lalu tekan Coba Lagi.'
+        : 'Kamera gagal dibuka (${error.errorCode.message}${detailMessage != null ? ': $detailMessage' : ''}).';
+
+    return ColoredBox(
+      color: Colors.black,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isPermissionDenied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
+                color: Colors.amber,
+                size: 48,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white, fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () {
+                  unawaited(_cameraController.start());
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF08B4B5),
+                  side: const BorderSide(color: Color(0xFF08B4B5)),
+                ),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Coba Buka Kamera Lagi'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

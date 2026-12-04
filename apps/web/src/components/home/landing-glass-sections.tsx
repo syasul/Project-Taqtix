@@ -6,9 +6,7 @@ import { useRouter } from 'next/navigation';
 import { format, formatDistanceToNow } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import {
-  QrCode,
   CheckCircle2,
-  Armchair,
   Clock,
   MapPin,
   Calendar,
@@ -23,7 +21,6 @@ import {
   TrendingUp,
   Megaphone,
   Building2,
-  ShieldCheck,
   Compass,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -74,150 +71,6 @@ export interface HighlightPost {
     title: string;
     slug: string;
   } | null;
-}
-
-/* ========================================================================= */
-/* 1. HERO FLOATING GLASS MOCKUP (E-TICKET QR + INTERACTIVE SEAT MAP)        */
-/* ========================================================================= */
-export function HeroGlassVisualMockup() {
-  const [selectedSeats, setSelectedSeats] = useState<string[]>(['A3', 'A4']);
-  const rows = ['A', 'B', 'C'];
-  const bookedSeats = ['A1', 'A2', 'B4', 'B5', 'C2'];
-
-  const toggleSeat = (seat: string) => {
-    if (bookedSeats.includes(seat)) return;
-    setSelectedSeats((prev) =>
-      prev.includes(seat) ? prev.filter((s) => s !== seat) : [...prev, seat]
-    );
-  };
-
-  return (
-    <div className="mt-10 relative max-w-5xl mx-auto">
-      {/* Ambient Glowing Orbs Behind Glass Cards */}
-      <div className="absolute -top-10 left-10 w-56 h-56 rounded-full bg-[#08ADAE]/25 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-8 right-12 w-64 h-64 rounded-full bg-sky-400/20 blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-40 rounded-full bg-amber-300/15 blur-3xl pointer-events-none" />
-
-      <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left: Interactive Glass Seat Map Preview */}
-        <div className="lg:col-span-7 liquid-glass-featured rounded-3xl p-5 sm:p-6 text-left flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl liquid-glass-teal flex items-center justify-center text-[#08ADAE]">
-                <Armchair className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-extrabold text-slate-900">Pilih Kursi Interaktif</p>
-                <p className="text-[11px] text-slate-500">Klik kursi di bawah untuk mencoba</p>
-              </div>
-            </div>
-            <span className="liquid-glass-pill px-2.5 py-1 rounded-full text-[10px] font-bold text-[#08ADAE]">
-              {selectedSeats.length} Kursi Dipilih
-            </span>
-          </div>
-
-          {/* Stage Bar */}
-          <div className="w-full py-1.5 rounded-xl bg-gradient-to-r from-[#08ADAE]/20 via-sky-400/25 to-[#08ADAE]/20 border border-[#08ADAE]/30 text-center text-[10px] font-extrabold tracking-[0.25em] text-slate-700 uppercase">
-            MAIN STAGE / LAYAR
-          </div>
-
-          {/* Interactive Seat Grid */}
-          <div className="space-y-2 py-1">
-            {rows.map((row) => (
-              <div key={row} className="flex items-center justify-center gap-2">
-                <span className="w-5 text-[10px] font-bold text-slate-400 font-mono">{row}</span>
-                {[1, 2, 3, 4, 5, 6].map((num) => {
-                  const id = `${row}${num}`;
-                  const isBooked = bookedSeats.includes(id);
-                  const isSelected = selectedSeats.includes(id);
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      disabled={isBooked}
-                      onClick={() => toggleSeat(id)}
-                      className={cn(
-                        'w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-[10px] font-bold font-mono transition-all border',
-                        isBooked
-                          ? 'bg-slate-200/70 border-slate-200 text-slate-400 cursor-not-allowed'
-                          : isSelected
-                            ? 'bg-[#08ADAE] border-[#08ADAE] text-white shadow-[0_4px_12px_rgba(8,173,174,0.4)] scale-105 cursor-pointer'
-                            : 'bg-white/80 border-slate-200/90 text-slate-700 hover:border-[#08ADAE] hover:text-[#08ADAE] cursor-pointer'
-                      )}
-                    >
-                      {id}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-
-          {/* Legend */}
-          <div className="flex items-center justify-between pt-2 border-t border-white/70 text-[10px] font-semibold text-slate-500">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300" /> Tersedia
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#08ADAE]" /> Dipilih
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-sm bg-slate-300" /> Terisi
-              </span>
-            </div>
-            <span className="font-mono text-slate-700 font-bold">
-              {selectedSeats.length > 0 ? selectedSeats.join(', ') : '-'}
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Floating Frosted Glass E-Ticket Card */}
-        <div className="lg:col-span-5 liquid-glass-dark rounded-3xl p-5 sm:p-6 text-left text-white flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#08ADAE]/30 blur-2xl pointer-events-none" />
-
-          <div className="flex items-center justify-between relative z-10">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#2dd4bf]">
-                Official E-Ticket
-              </span>
-              <h3 className="text-sm font-extrabold text-white mt-0.5">
-                Simfoni Nusantara Live
-              </h3>
-            </div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-              <CheckCircle2 className="w-3 h-3" /> LUNAS
-            </span>
-          </div>
-
-          <div className="my-4 p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md flex items-center gap-4 relative z-10">
-            <div className="w-16 h-16 rounded-xl bg-white p-2 flex items-center justify-center shrink-0 shadow-md">
-              <QrCode className="w-12 h-12 text-slate-900" />
-            </div>
-            <div className="space-y-1 text-xs min-w-0">
-              <p className="font-bold text-white truncate">VIP Front Row</p>
-              <p className="text-[11px] text-slate-300">
-                Kursi:{' '}
-                <strong className="text-[#2dd4bf] font-mono">
-                  {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'A3, A4'}
-                </strong>
-              </p>
-              <p className="text-[10px] text-slate-400 font-mono truncate">
-                QR Terenkripsi · 1x Scan
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-white/10 relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" /> PDF &amp; Invoice Siap Unduh
-            </span>
-            <span className="font-mono text-white font-bold">QRIS Instant</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 /* ========================================================================= */

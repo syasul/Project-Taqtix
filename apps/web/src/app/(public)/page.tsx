@@ -52,7 +52,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EventCard } from '@/components/event/event-card';
 import {
-  HeroGlassVisualMockup,
   CountdownSpotlightSection,
   VisualCityCardsSection,
   OrganizerSpotlightSection,
@@ -643,9 +642,6 @@ function MarketplaceContent() {
             ))}
           </div>
         </div>
-
-        {/* INTERACTIVE GLASS MOCKUP (E-TICKET QR + MINI SEAT MAP) */}
-        <HeroGlassVisualMockup />
 
         {/* ORGANIZER & PARTNER LIQUID GLASS STRIP */}
         <div className="mt-12 py-5 px-6 rounded-2xl liquid-glass border border-white/80">

@@ -5,6 +5,40 @@ export declare class OrganizersService {
     private readonly prisma;
     constructor(prisma: PrismaService);
     private getOrganizerId;
+    getPublicHighlights(): Promise<{
+        organizers: {
+            id: string;
+            name: string;
+            slug: string;
+            logoUrl: string | null;
+            bannerUrl: string | null;
+            bio: string | null;
+            eventCount: number;
+            followerCount: number;
+        }[];
+        posts: ({
+            organizer: {
+                id: string;
+                name: string;
+                slug: string;
+                logoUrl: string | null;
+            };
+            event: {
+                title: string;
+                id: string;
+                slug: string;
+            } | null;
+        } & {
+            content: string;
+            title: string;
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            organizerId: string;
+            eventId: string | null;
+            imageUrl: string | null;
+        })[];
+    }>;
     getPublicOrganizer(slug: string): Promise<{
         organizer: {
             followerCount: number;

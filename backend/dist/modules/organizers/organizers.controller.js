@@ -25,6 +25,10 @@ let OrganizersController = class OrganizersController {
     constructor(organizersService) {
         this.organizersService = organizersService;
     }
+    async getPublicHighlights() {
+        const data = await this.organizersService.getPublicHighlights();
+        return { success: true, data };
+    }
     async getPublicOrganizer(slug) {
         const data = await this.organizersService.getPublicOrganizer(slug);
         return { success: true, data };
@@ -63,6 +67,14 @@ let OrganizersController = class OrganizersController {
     }
 };
 exports.OrganizersController = OrganizersController;
+__decorate([
+    (0, public_decorator_1.Public)(),
+    (0, common_1.Get)('public/highlights'),
+    (0, swagger_1.ApiOperation)({ summary: 'Mendapatkan daftar organizer pilihan & kabar terbaru untuk landing page' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], OrganizersController.prototype, "getPublicHighlights", null);
 __decorate([
     (0, public_decorator_1.Public)(),
     (0, common_1.Get)('public/:slug'),

@@ -4,6 +4,43 @@ import { FollowOrganizerDto } from './dto/follow-organizer.dto';
 export declare class OrganizersController {
     private readonly organizersService;
     constructor(organizersService: OrganizersService);
+    getPublicHighlights(): Promise<{
+        success: boolean;
+        data: {
+            organizers: {
+                id: string;
+                name: string;
+                slug: string;
+                logoUrl: string | null;
+                bannerUrl: string | null;
+                bio: string | null;
+                eventCount: number;
+                followerCount: number;
+            }[];
+            posts: ({
+                organizer: {
+                    id: string;
+                    name: string;
+                    slug: string;
+                    logoUrl: string | null;
+                };
+                event: {
+                    title: string;
+                    id: string;
+                    slug: string;
+                } | null;
+            } & {
+                content: string;
+                title: string;
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                organizerId: string;
+                eventId: string | null;
+                imageUrl: string | null;
+            })[];
+        };
+    }>;
     getPublicOrganizer(slug: string): Promise<{
         success: boolean;
         data: {

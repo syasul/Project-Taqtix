@@ -603,56 +603,58 @@ export default function OrganizerPublicPage() {
               </p>
             </Card>
           ) : (
-            <div className="space-y-6 max-w-2xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
               {posts.map((post: any) => (
-                <Card key={post.id} className="border border-slate-200/80 rounded-2xl overflow-hidden shadow-sm hover:shadow transition-shadow">
-                  <CardHeader className="pb-3 pt-5 px-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-xs text-[#08ADAE]">
-                          {organizer.logoUrl ? (
-                            <img src={organizer.logoUrl} alt={organizer.name} className="w-full h-full object-cover" />
-                          ) : (
-                            organizer.name.substring(0, 2).toUpperCase()
-                          )}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-sm text-slate-900">{organizer.name}</span>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#08ADAE]" />
-                          </div>
-                          <span className="text-xs text-slate-400">
-                            {format(new Date(post.createdAt), 'dd MMMM yyyy, HH:mm', { locale: localeId })}
-                          </span>
-                        </div>
-                      </div>
+                <Card key={post.id} className="border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col bg-white">
+                  {post.imageUrl && (
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 shrink-0">
+                      <img
+                        src={post.imageUrl}
+                        alt={post.title}
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                  )}
 
-                      {post.event && (
-                        <Link href={`/event/${post.event.slug}`}>
-                          <Badge variant="outline" className="border-teal-200 text-[#08ADAE] bg-teal-50/50 text-xs hover:bg-teal-100 transition-colors">
-                            {post.event.title} ↗
-                          </Badge>
-                        </Link>
-                      )}
+                  <CardHeader className="pb-2 pt-4 px-5">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center font-bold text-[10px] text-[#08ADAE] shrink-0">
+                        {organizer.logoUrl ? (
+                          <img src={organizer.logoUrl} alt={organizer.name} className="w-full h-full object-cover" />
+                        ) : (
+                          organizer.name.substring(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1">
+                          <span className="font-bold text-xs text-slate-900 truncate">{organizer.name}</span>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#08ADAE] shrink-0" />
+                        </div>
+                        <span className="text-[11px] text-slate-400 block">
+                          {format(new Date(post.createdAt), 'dd MMM yyyy, HH:mm', { locale: localeId })}
+                        </span>
+                      </div>
                     </div>
                   </CardHeader>
 
-                  <CardContent className="px-6 pb-6 space-y-4">
-                    <div>
-                      <h4 className="text-lg font-bold text-slate-900 mb-2">{post.title}</h4>
-                      <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-line">
+                  <CardContent className="px-5 pb-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-1.5">
+                      <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">
+                        {post.title}
+                      </h4>
+                      <p className="text-slate-600 text-xs leading-relaxed line-clamp-3 whitespace-pre-line">
                         {post.content}
                       </p>
                     </div>
 
-                    {post.imageUrl && (
-                      <div className="rounded-xl overflow-hidden border border-slate-100 max-h-96 bg-slate-50">
-                        <img
-                          src={post.imageUrl}
-                          alt={post.title}
-                          className="w-full h-full object-cover object-center"
-                        />
-                      </div>
+                    {post.event && (
+                      <Link
+                        href={`/event/${post.event.slug}`}
+                        className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-semibold text-[#08ADAE] hover:text-[#068e8f] transition-colors"
+                      >
+                        <span className="truncate">{post.event.title}</span>
+                        <span className="shrink-0">↗</span>
+                      </Link>
                     )}
                   </CardContent>
                 </Card>

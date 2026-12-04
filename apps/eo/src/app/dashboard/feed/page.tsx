@@ -862,7 +862,7 @@ export default function InstagramProfileStudioPage() {
 
           {/* TAB 2: TIMELINE FEED VIEW */}
           {activeTab === 'timeline' && (
-            <div className="max-w-2xl mx-auto space-y-6">
+            <div>
               {posts.length === 0 ? (
                 <div className="py-16 text-center border rounded-2xl bg-card space-y-4">
                   <div className="w-16 h-16 rounded-full bg-muted/60 flex items-center justify-center mx-auto text-muted-foreground">
@@ -879,115 +879,117 @@ export default function InstagramProfileStudioPage() {
                   </Button>
                 </div>
               ) : (
-                posts.map((post) => (
-                  <Card key={post.id} className="overflow-hidden border shadow-xs rounded-2xl">
-                    {/* Header Author */}
-                    <div className="p-4 flex items-center justify-between border-b">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full overflow-hidden bg-muted flex items-center justify-center font-bold text-xs border">
-                          {profile?.logoUrl ? (
-                            <img
-                              src={profile.logoUrl}
-                              alt={profile.name || 'EO'}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span>{profile?.name?.slice(0, 2).toUpperCase() || 'EO'}</span>
-                          )}
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-sm text-foreground">
-                              {profile?.name || 'Organizer'}
-                            </span>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 fill-blue-500/10" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+                  {posts.map((post) => (
+                    <Card key={post.id} className="overflow-hidden border border-slate-200/90 shadow-xs hover:shadow-md transition-all rounded-2xl flex flex-col bg-white">
+                      {/* Header Author */}
+                      <div className="p-4 flex items-center justify-between border-b border-slate-100">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center font-bold text-xs border border-slate-200 shrink-0">
+                            {profile?.logoUrl ? (
+                              <img
+                                src={profile.logoUrl}
+                                alt={profile.name || 'EO'}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span>{profile?.name?.slice(0, 2).toUpperCase() || 'EO'}</span>
+                            )}
                           </div>
-                          <span className="text-[11px] text-muted-foreground">
-                            {formatDistanceToNow(new Date(post.createdAt), {
-                              addSuffix: true,
-                              locale: localeId,
-                            })}
-                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1">
+                              <span className="font-bold text-xs text-slate-900 truncate">
+                                {profile?.name || 'Organizer'}
+                              </span>
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#08B4B5] shrink-0" />
+                            </div>
+                            <span className="text-[11px] text-slate-400 block">
+                              {formatDistanceToNow(new Date(post.createdAt), {
+                                addSuffix: true,
+                                locale: localeId,
+                              })}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-0.5 shrink-0">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setSelectedPost(post)}
+                            title="Buka Popup"
+                            className="h-8 w-8 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDeletePost(post.id)}
+                            disabled={deletingPostId === post.id}
+                            title="Hapus Postingan"
+                            className="h-8 w-8 text-slate-400 hover:text-red-600 cursor-pointer"
+                          >
+                            {deletingPostId === post.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </Button>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
+                      {/* Post Image (if any) */}
+                      {post.imageUrl && (
+                        <div
                           onClick={() => setSelectedPost(post)}
-                          title="Buka Popup"
-                          className="h-8 w-8 text-muted-foreground"
+                          className="aspect-[16/10] w-full overflow-hidden bg-slate-100 cursor-pointer shrink-0"
                         >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDeletePost(post.id)}
-                          disabled={deletingPostId === post.id}
-                          title="Hapus Postingan"
-                          className="h-8 w-8 text-muted-foreground hover:text-red-600"
-                        >
-                          {deletingPostId === post.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-4 w-4" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
+                          <img
+                            src={post.imageUrl}
+                            alt={post.title}
+                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                          />
+                        </div>
+                      )}
 
-                    {/* Post Image (if any) */}
-                    {post.imageUrl && (
-                      <div
-                        onClick={() => setSelectedPost(post)}
-                        className="w-full max-h-[500px] overflow-hidden bg-black/5 cursor-pointer"
-                      >
-                        <img
-                          src={post.imageUrl}
-                          alt={post.title}
-                          className="w-full h-auto object-contain max-h-[500px] mx-auto hover:opacity-95 transition-opacity"
-                        />
-                      </div>
-                    )}
-
-                    {/* Content & Caption */}
-                    <CardContent className="p-4 sm:p-5 space-y-3">
-                      <h3 className="font-bold text-base sm:text-lg text-foreground leading-snug">
-                        {post.title}
-                      </h3>
-                      <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line font-normal">
-                        {post.content}
-                      </p>
-
-                      {/* Attached Event Card */}
-                      {post.event && (
-                        <div className="pt-2">
-                          <Link
-                            href={`/dashboard/events/${post.event.id}`}
-                            className="flex items-center justify-between p-3 rounded-xl border bg-muted/40 hover:bg-muted/70 transition-colors"
+                      {/* Content & Caption */}
+                      <CardContent className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
+                        <div className="space-y-1.5">
+                          <h3
+                            onClick={() => setSelectedPost(post)}
+                            className="font-bold text-sm sm:text-base text-slate-900 leading-snug line-clamp-2 hover:text-[#08B4B5] cursor-pointer transition-colors"
                           >
-                            <div className="flex items-center gap-2.5">
-                              <Calendar className="h-4 w-4 text-primary shrink-0" />
-                              <div className="text-left">
-                                <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">
-                                  Terkait Acara
-                                </span>
-                                <span className="text-xs sm:text-sm font-semibold text-foreground line-clamp-1">
+                            {post.title}
+                          </h3>
+                          <p className="text-xs text-slate-600 leading-relaxed line-clamp-3 whitespace-pre-line font-normal">
+                            {post.content}
+                          </p>
+                        </div>
+
+                        {/* Attached Event Card */}
+                        {post.event && (
+                          <div className="pt-2">
+                            <Link
+                              href={`/dashboard/events/${post.event.id}`}
+                              className="flex items-center justify-between p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/70 transition-colors"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Calendar className="h-3.5 w-3.5 text-[#08B4B5] shrink-0" />
+                                <span className="text-xs font-semibold text-slate-800 truncate">
                                   {post.event.title}
                                 </span>
                               </div>
-                            </div>
-                            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                          </Link>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))
+                              <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                            </Link>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
               )}
             </div>
           )}
@@ -1085,7 +1087,7 @@ export default function InstagramProfileStudioPage() {
       {/* 4. MODAL: EDIT PROFIL & BIO (INSTAGRAM STYLE) */}
       {/* ============================================================== */}
       <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">Atur Profil, Bio & Media Sosial</DialogTitle>
             <DialogDescription className="text-xs">
@@ -1326,7 +1328,7 @@ export default function InstagramProfileStudioPage() {
       {/* 5. MODAL: BUAT POSTINGAN BARU (INSTAGRAM POST CREATOR) */}
       {/* ============================================================== */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -1492,20 +1494,20 @@ export default function InstagramProfileStudioPage() {
       {/* 6. MODAL: DETAIL POSTINGAN (INSTAGRAM POPUP STYLE) */}
       {/* ============================================================== */}
       <Dialog open={!!selectedPost} onOpenChange={(open) => !open && setSelectedPost(null)}>
-        <DialogContent className="max-w-4xl p-0 overflow-hidden border rounded-2xl">
+        <DialogContent className="sm:max-w-4xl w-[calc(100vw-2rem)] p-0 overflow-hidden border rounded-2xl">
           {selectedPost && (
             <div className="grid grid-cols-1 md:grid-cols-2 max-h-[85vh]">
               {/* Left Column: Post Media */}
-              <div className="bg-black flex items-center justify-center min-h-[300px] md:min-h-[480px] max-h-[550px] overflow-hidden">
+              <div className="bg-slate-950 flex items-center justify-center min-h-[240px] md:min-h-[460px] max-h-[460px] md:max-h-[85vh] overflow-hidden">
                 {selectedPost.imageUrl ? (
                   <img
                     src={selectedPost.imageUrl}
                     alt={selectedPost.title}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="p-8 text-center text-white/80 space-y-3">
-                    <Sparkles className="h-10 w-10 text-primary mx-auto" />
+                    <Sparkles className="h-10 w-10 text-[#08B4B5] mx-auto" />
                     <h3 className="font-bold text-lg">{selectedPost.title}</h3>
                     <p className="text-xs text-white/60">Postingan teks tanpa lampiran gambar</p>
                   </div>
@@ -1513,12 +1515,12 @@ export default function InstagramProfileStudioPage() {
               </div>
 
               {/* Right Column: Author Header & Caption */}
-              <div className="flex flex-col justify-between p-5 sm:p-6 bg-card overflow-y-auto">
+              <div className="flex flex-col justify-between p-5 sm:p-6 bg-white overflow-y-auto min-w-0 max-h-[85vh]">
                 <div className="space-y-4">
                   {/* Author Header */}
-                  <div className="flex items-center justify-between pb-3 border-b">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full overflow-hidden bg-muted border flex items-center justify-center font-bold text-xs">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 pr-8">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs shrink-0">
                         {profile?.logoUrl ? (
                           <img
                             src={profile.logoUrl}
@@ -1529,30 +1531,26 @@ export default function InstagramProfileStudioPage() {
                           <span>{profile?.name?.slice(0, 2).toUpperCase() || 'EO'}</span>
                         )}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-sm text-foreground">
+                          <span className="font-bold text-sm text-slate-900 truncate">
                             {profile?.name || 'Organizer'}
                           </span>
-                          <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 fill-blue-500/10" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-[#08B4B5] shrink-0" />
                         </div>
-                        <span className="text-[11px] text-muted-foreground font-mono">
-                          @{profile?.slug || 'organizer'}
+                        <span className="text-[11px] text-slate-400 font-mono block truncate">
+                          @{profile?.slug || 'organizer'} • {format(new Date(selectedPost.createdAt), 'dd MMM yyyy')}
                         </span>
                       </div>
                     </div>
-
-                    <span className="text-[11px] text-muted-foreground">
-                      {format(new Date(selectedPost.createdAt), 'dd MMM yyyy')}
-                    </span>
                   </div>
 
                   {/* Post Title & Full Caption */}
                   <div className="space-y-2">
-                    <h3 className="font-bold text-base sm:text-lg text-foreground leading-snug">
+                    <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
                       {selectedPost.title}
                     </h3>
-                    <div className="text-sm text-foreground/85 leading-relaxed whitespace-pre-line font-normal">
+                    <div className="text-sm text-slate-600 leading-relaxed whitespace-pre-line font-normal">
                       {selectedPost.content}
                     </div>
                   </div>
@@ -1560,27 +1558,31 @@ export default function InstagramProfileStudioPage() {
                   {/* Attached Event */}
                   {selectedPost.event && (
                     <div className="pt-2">
-                      <div className="p-3 rounded-xl border bg-muted/40 space-y-1">
-                        <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">
+                      <Link
+                        href={`/dashboard/events/${selectedPost.event.id}`}
+                        className="block p-3 rounded-xl border border-slate-200/80 bg-slate-50 hover:bg-slate-100 transition-colors space-y-1"
+                      >
+                        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
                           Acara Terkait
                         </span>
-                        <div className="font-semibold text-xs sm:text-sm text-foreground">
-                          {selectedPost.event.title}
+                        <div className="font-semibold text-xs sm:text-sm text-slate-900 flex items-center justify-between gap-2">
+                          <span className="truncate">{selectedPost.event.title}</span>
+                          <ChevronRight className="w-4 h-4 text-[#08B4B5] shrink-0" />
                         </div>
-                      </div>
+                      </Link>
                     </div>
                   )}
                 </div>
 
                 {/* Footer Controls */}
-                <div className="pt-6 border-t mt-6 flex items-center justify-between">
+                <div className="pt-4 border-t border-slate-100 mt-6 flex flex-wrap items-center justify-between gap-2">
                   <Button
                     type="button"
                     variant="destructive"
                     size="sm"
                     onClick={() => handleDeletePost(selectedPost.id)}
                     disabled={deletingPostId === selectedPost.id}
-                    className="text-xs h-8"
+                    className="text-xs h-9 rounded-xl cursor-pointer"
                   >
                     {deletingPostId === selectedPost.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
@@ -1595,7 +1597,7 @@ export default function InstagramProfileStudioPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setSelectedPost(null)}
-                    className="text-xs h-8"
+                    className="text-xs h-9 rounded-xl cursor-pointer"
                   >
                     Tutup
                   </Button>

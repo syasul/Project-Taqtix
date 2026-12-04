@@ -18,6 +18,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
     "migrate:vouchers": "ts-node prisma/migrate-promo-to-vouchers.ts",
+    "seed:eo-social": "ts-node prisma/seed-eo-social.ts",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { apiClient } from '@/lib/api-client';
+import { downloadApiFile } from '@/lib/download-file';
 import Link from 'next/link';
 import {
   FileSpreadsheet,
@@ -44,25 +45,27 @@ export default function OrgRecapPage() {
     fetchEvents();
   }, []);
 
-  const handleDownloadCrossEvent = async () => {
+  const handleDownloadCrossEvent = async (format: 'excel' | 'csv' = 'excel') => {
     try {
       setDownloading(true);
       const params = new URLSearchParams();
-      params.append('format', 'csv');
       if (from) params.append('from', from);
       if (to) params.append('to', to);
 
-      const res = await apiClient.get(`/organizer/export/cross-event-summary?${params.toString()}`, {
-        responseType: 'blob',
-      });
-
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `rekap-lintas-event-${new Date().toISOString().split('T')[0]}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const dateTag = new Date().toISOString().split('T')[0];
+      if (format === 'excel') {
+        const query = params.toString();
+        await downloadApiFile(
+          `/organizer/export/cross-event-summary-excel${query ? `?${query}` : ''}`,
+          `rekap-lintas-event-${dateTag}.xlsx`,
+        );
+      } else {
+        params.append('format', 'csv');
+        await downloadApiFile(
+          `/organizer/export/cross-event-summary?${params.toString()}`,
+          `rekap-lintas-event-${dateTag}.csv`,
+        );
+      }
     } catch (err) {
       alert('Gagal mendownload rekap lintas event');
     } finally {
@@ -129,18 +132,29 @@ export default function OrgRecapPage() {
             </div>
           </div>
 
-          <button
-            onClick={handleDownloadCrossEvent}
-            disabled={downloading}
-            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer border-0"
-          >
-            {downloading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
-            <span>Download Rekap CSV Lintas Event</span>
-          </button>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <button
+              onClick={() => handleDownloadCrossEvent('excel')}
+              disabled={downloading}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50 cursor-pointer border-0"
+            >
+              {downloading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <FileSpreadsheet className="h-4 w-4" />
+              )}
+              <span>Download Rekap Excel (.xlsx)</span>
+            </button>
+
+            <button
+              onClick={() => handleDownloadCrossEvent('csv')}
+              disabled={downloading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+            >
+              <Download className="h-4 w-4 text-slate-500" />
+              <span>Download CSV</span>
+            </button>
+          </div>
         </div>
       </div>
 

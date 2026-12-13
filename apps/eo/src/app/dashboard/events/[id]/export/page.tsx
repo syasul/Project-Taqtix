@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { apiClient } from '@/lib/api-client';
+import { downloadApiFile } from '@/lib/download-file';
 import {
   Download,
   FileSpreadsheet,
@@ -40,32 +41,42 @@ export default function EventExportHubPage() {
     }
   };
 
-  const handleDownload = async (type: 'orders' | 'attendance' | 'finance' | 'wristband') => {
+  const handleDownload = async (
+    type: 'participants' | 'orders' | 'attendance' | 'finance' | 'wristband',
+    format: 'excel' | 'csv' = 'excel',
+  ) => {
+    const key = `${type}-${format}`;
     try {
-      setDownloadingSection(type);
+      setDownloadingSection(key);
       let endpoint = '';
-      let defaultFilename = `export-${type}-${eventId}.csv`;
+      let defaultFilename = `export-${type}-${eventId}.${format === 'excel' ? 'xlsx' : 'csv'}`;
 
-      if (type === 'orders') {
-        endpoint = `/organizer/events/${eventId}/export/orders?format=csv`;
+      if (type === 'participants') {
+        endpoint = `/organizer/events/${eventId}/export/participants-excel`;
+        defaultFilename = `data-pengunjung-${eventId}.xlsx`;
+      } else if (type === 'orders') {
+        endpoint =
+          format === 'excel'
+            ? `/organizer/events/${eventId}/export/orders-excel`
+            : `/organizer/events/${eventId}/export/orders?format=csv`;
       } else if (type === 'attendance') {
-        endpoint = `/organizer/events/${eventId}/export/attendance?format=csv`;
+        endpoint =
+          format === 'excel'
+            ? `/organizer/events/${eventId}/export/attendance-excel`
+            : `/organizer/events/${eventId}/export/attendance?format=csv`;
       } else if (type === 'finance') {
-        endpoint = `/organizer/events/${eventId}/export/financial-summary?format=csv`;
+        endpoint =
+          format === 'excel'
+            ? `/organizer/events/${eventId}/export/financial-summary-excel`
+            : `/organizer/events/${eventId}/export/financial-summary?format=csv`;
       } else if (type === 'wristband') {
         endpoint = `/organizer/events/${eventId}/tickets/wristband-export`;
+        defaultFilename = `wristbands-${eventId}.csv`;
       }
 
-      const res = await apiClient.get(endpoint, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', defaultFilename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (err) {
-      alert('Gagal mendownload data CSV');
+      await downloadApiFile(endpoint, defaultFilename);
+    } catch (err: any) {
+      alert(err?.response?.data?.message || 'Gagal mengunduh laporan');
     } finally {
       setDownloadingSection(null);
     }
@@ -177,11 +188,41 @@ export default function EventExportHubPage() {
         </button>
       </div>
 
+      {/* Featured Participants Excel Export Banner */}
+      <div className="p-6 bg-gradient-to-br from-teal-50/80 via-white to-white border border-[#08B4B5]/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#08B4B5] bg-teal-50 px-2.5 py-0.5 rounded-full border border-[#08B4B5]/20 inline-block mb-1.5">
+            Format Excel (.xlsx) Terstruktur
+          </span>
+          <h3 className="text-base font-bold text-slate-900">
+            Data Pengunjung & Pembeli Lengkap per User
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5 max-w-2xl leading-relaxed">
+            Berisi Nama Pengunjung, Email, Tanggal Lahir, Jenis Kelamin, No Faktur, Tiket, Booking ID, Penjual, Tanggal Transaksi, Nomor Telepon, <code className="text-[11px] bg-slate-100 px-1 rounded">phone_number_only</code>, <code className="text-[11px] bg-slate-100 px-1 rounded">country_code</code>, Harga Pembelian per user, dan Status/Aksi.
+          </p>
+        </div>
+
+        <button
+          onClick={() => handleDownload('participants', 'excel')}
+          disabled={downloadingSection === 'participants-excel'}
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl text-xs font-bold transition shadow-sm shrink-0 cursor-pointer disabled:opacity-50 border-0"
+        >
+          {downloadingSection === 'participants-excel' ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <FileSpreadsheet className="h-4 w-4" />
+          )}
+          <span>Download Excel Pengunjung (.xlsx)</span>
+        </button>
+      </div>
+
       {/* Export Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {exportCards.map((card) => {
           const Icon = card.icon;
-          const isDownloading = downloadingSection === card.id;
+          const isDownloadingExcel = downloadingSection === `${card.id}-excel`;
+          const isDownloadingCsv = downloadingSection === `${card.id}-csv`;
+          const supportsExcel = card.id !== 'wristband';
 
           return (
             <div
@@ -200,18 +241,35 @@ export default function EventExportHubPage() {
                 </p>
               </div>
 
-              <button
-                onClick={() => handleDownload(card.id as any)}
-                disabled={isDownloading}
-                className="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isDownloading ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#08B4B5]" />
-                ) : (
-                  <Download className="h-4 w-4 text-slate-500" />
+              <div className={supportsExcel ? 'grid grid-cols-2 gap-2.5' : ''}>
+                {supportsExcel && (
+                  <button
+                    onClick={() => handleDownload(card.id as any, 'excel')}
+                    disabled={isDownloadingExcel || isDownloadingCsv}
+                    className="w-full py-2.5 bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 border-0 shadow-sm"
+                  >
+                    {isDownloadingExcel ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileSpreadsheet className="h-4 w-4" />
+                    )}
+                    <span>Excel (.xlsx)</span>
+                  </button>
                 )}
-                <span>{card.buttonText}</span>
-              </button>
+
+                <button
+                  onClick={() => handleDownload(card.id as any, 'csv')}
+                  disabled={isDownloadingExcel || isDownloadingCsv}
+                  className="w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {isDownloadingCsv ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#08B4B5]" />
+                  ) : (
+                    <Download className="h-4 w-4 text-slate-500" />
+                  )}
+                  <span>{supportsExcel ? 'CSV' : card.buttonText}</span>
+                </button>
+              </div>
             </div>
           );
         })}

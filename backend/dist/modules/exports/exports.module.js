@@ -10,6 +10,8 @@ exports.ExportsModule = void 0;
 const common_1 = require("@nestjs/common");
 const exports_controller_1 = require("./exports.controller");
 const exports_service_1 = require("./exports.service");
+const participants_excel_controller_1 = require("./participants-excel.controller");
+const participants_excel_service_1 = require("./participants-excel.service");
 const prisma_module_1 = require("../prisma/prisma.module");
 let ExportsModule = class ExportsModule {
 };
@@ -17,9 +19,9 @@ exports.ExportsModule = ExportsModule;
 exports.ExportsModule = ExportsModule = __decorate([
     (0, common_1.Module)({
         imports: [prisma_module_1.PrismaModule],
-        controllers: [exports_controller_1.ExportsController],
-        providers: [exports_service_1.ExportsService],
-        exports: [exports_service_1.ExportsService],
+        controllers: [exports_controller_1.ExportsController, participants_excel_controller_1.ParticipantsExcelController],
+        providers: [exports_service_1.ExportsService, participants_excel_service_1.ParticipantsExcelService],
+        exports: [exports_service_1.ExportsService, participants_excel_service_1.ParticipantsExcelService],
     })
 ], ExportsModule);
 //# sourceMappingURL=exports.module.js.map

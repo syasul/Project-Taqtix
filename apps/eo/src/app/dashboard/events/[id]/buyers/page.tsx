@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Loader2, Download, Search, Users, Phone, Mail, Calendar } from 'lucide-react';
+import { ArrowLeft, Loader2, Download, Search, Users, Phone, Mail, Calendar, FileSpreadsheet } from 'lucide-react';
 import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import { apiClient } from '@/lib/api-client';
+import { downloadApiFile } from '@/lib/download-file';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -56,22 +57,30 @@ export default function BuyersDatabasePage() {
       b.buyerPhone.includes(search)
   );
 
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      await downloadApiFile(
+        `/organizer/events/${eventId}/export/participants-excel`,
+        `data-pengunjung-${eventId}.xlsx`,
+      );
+      toast.success('Data pengunjung berhasil di-export ke Excel (.xlsx)!');
+    } catch (err) {
+      console.error(err);
+      toast.error('Gagal mengekspor data pengunjung ke Excel.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   // Export to CSV safely using axios blob + client-side link click
   const handleExportCsv = async () => {
     setExporting(true);
     try {
-      const res = await apiClient.get(`/organizer/events/${eventId}/buyers/export`, {
-        responseType: 'blob',
-      });
-      
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `buyers-event-${eventId}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      
+      await downloadApiFile(
+        `/organizer/events/${eventId}/buyers/export`,
+        `buyers-event-${eventId}.csv`,
+      );
       toast.success('Database buyer berhasil di-export ke CSV!');
     } catch (err) {
       console.error(err);
@@ -105,18 +114,29 @@ export default function BuyersDatabasePage() {
 
         <div className="flex items-center gap-2">
           {buyers.length > 0 && (
-            <Button
-              onClick={handleExportCsv}
-              disabled={exporting}
-              className="bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl gap-2 font-bold cursor-pointer text-xs py-2.5 px-4 shadow-sm active:scale-[0.98] border-0"
-            >
-              {exporting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Download className="h-4 w-4" />
-              )}
-              <span>Export CSV</span>
-            </Button>
+            <>
+              <Button
+                onClick={handleExportExcel}
+                disabled={exporting}
+                className="bg-[#08B4B5] hover:bg-[#079b9c] text-white rounded-xl gap-2 font-bold cursor-pointer text-xs py-2.5 px-4 shadow-sm active:scale-[0.98] border-0"
+              >
+                {exporting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FileSpreadsheet className="h-4 w-4" />
+                )}
+                <span>Download Excel (.xlsx)</span>
+              </Button>
+              <Button
+                onClick={handleExportCsv}
+                disabled={exporting}
+                variant="outline"
+                className="border-slate-200 bg-white hover:bg-slate-50 text-slate-700 rounded-xl gap-2 font-bold cursor-pointer text-xs py-2.5 px-4 shadow-sm active:scale-[0.98]"
+              >
+                <Download className="h-4 w-4 text-slate-500" />
+                <span>CSV</span>
+              </Button>
+            </>
           )}
           <Button
             onClick={() => router.push('/dashboard/events')}

@@ -54,7 +54,7 @@ export default function AnalyticsLayout({
   ];
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="w-full max-w-[1440px] mx-auto space-y-6">
       <Breadcrumb
         items={[
           { label: 'Daftar Event', href: '/dashboard/events' },
@@ -63,7 +63,7 @@ export default function AnalyticsLayout({
       />
 
       {/* Sub-Tabs Navigation for 4 Analytics Sub-Dashboards */}
-      <div className="bg-slate-100/80 p-1.5 rounded-2xl flex items-center gap-1 border border-slate-200/80 overflow-x-auto scrollbar-none">
+      <div className="bg-white p-1.5 rounded-2xl inline-flex items-center gap-1 border border-slate-200/90 shadow-2xs overflow-x-auto max-w-full scrollbar-none">
         {subTabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -73,8 +73,8 @@ export default function AnalyticsLayout({
               className={cn(
                 'flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap',
                 tab.active
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                  ? 'bg-[#08B4B5]/12 text-[#0f766e]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               )}
             >
               <Icon className={cn('h-3.5 w-3.5', tab.active ? 'text-[#08B4B5]' : 'text-slate-400')} />

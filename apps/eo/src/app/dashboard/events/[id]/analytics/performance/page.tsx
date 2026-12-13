@@ -60,12 +60,12 @@ export default function PerformanceAnalyticsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs">
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2 tracking-tight">
           <Kanban className="h-5 w-5 text-[#08B4B5]" />
           Kinerja Konversi Funnel Tiket
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Pantau rasio konversi pengunjung dari halaman detail tiket, memulai checkout, hingga pembayaran lunas.
         </p>
       </div>

@@ -64,12 +64,12 @@ export default function AudienceAnalyticsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs">
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2 tracking-tight">
           <Users className="h-5 w-5 text-[#08B4B5]" />
-          Laporan Demografi & Loyalitas Audiens
+          Laporan Demografi &amp; Loyalitas Audiens
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Analisis perbandingan pembeli baru versus pelanggan setia, sebaran geografis kota, dan tingkat pembelian ulang.
         </p>
       </div>

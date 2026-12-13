@@ -70,12 +70,12 @@ export default function DistributionAnalyticsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs">
+        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2 tracking-tight">
           <PieIcon className="h-5 w-5 text-[#08B4B5]" />
           Atribusi Kanal Distribusi Tiket
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Pantau persentase penjualan tiket berdasarkan saluran marketing, referral afiliasi, dan lalu lintas organik.
         </p>
       </div>

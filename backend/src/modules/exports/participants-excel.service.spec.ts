@@ -184,5 +184,120 @@ describe('ParticipantsExcelService & Helper', () => {
       expect(row2[13]).toBe(100000);
       expect(row2[14]).toBe('Tiket Valid (Belum Check-In)');
     });
+
+    it('mendukung 1 email membeli >1 tiket dengan data peserta berbeda dan mengisolasi custom answers per tiket', async () => {
+      const mockPrisma: any = {
+        organizerMember: { findFirst: jest.fn().mockResolvedValue(null) },
+        organizer: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 'org-1',
+            name: 'Taqwa Media Group',
+            userId: 'user-eo',
+          }),
+        },
+        event: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 'evt-1',
+            title: 'Event Multi Tiket',
+            slug: 'event-multi',
+            organizerId: 'org-1',
+          }),
+        },
+        customFormField: {
+          findMany: jest.fn().mockResolvedValue([
+            { id: 'cf-dob', label: 'Tanggal Lahir', fieldType: 'date', order: 1 },
+          ]),
+        },
+        order: {
+          findMany: jest.fn().mockResolvedValue([
+            {
+              id: 'ord-multi-1',
+              totalAmount: 150000,
+              discountAmount: 0,
+              createdAt: new Date('2026-12-02T10:00:00Z'),
+              buyer: { email: 'satuemail@example.com' },
+              payment: {
+                externalId: 'TAQTIX-ORD-multi-1',
+                paidAt: new Date('2026-12-02T10:02:00Z'),
+                provider: 'doku',
+              },
+              partner: null,
+              orderItems: [
+                {
+                  id: 'oi-m1',
+                  qty: 2,
+                  unitPrice: 75000,
+                  internetFee: 0,
+                  facilities: null,
+                  attendeeName: 'Peserta Satu',
+                  attendeeEmail: 'satuemail@example.com',
+                  attendeePhone: '+628111111111',
+                  ticketCategory: { name: 'Reguler', ticketPerPackage: 1 },
+                  customFieldAnswers: {
+                    'cf-dob': '1995-01-15',
+                    gender: 'Laki-laki',
+                    attendees: [
+                      {
+                        name: 'Peserta Satu',
+                        email: 'satuemail@example.com',
+                        phone: '+628111111111',
+                        gender: 'Laki-laki',
+                        customAnswers: { 'cf-dob': '1995-01-15' },
+                      },
+                      {
+                        name: 'Peserta Dua',
+                        email: 'satuemail@example.com',
+                        phone: '+628222222222',
+                        gender: 'Perempuan',
+                        customAnswers: {},
+                      },
+                    ],
+                  },
+                  tickets: [
+                    {
+                      id: 'tkt-m1',
+                      attendeeName: 'Peserta Satu',
+                      attendeeGender: 'Laki-laki',
+                      status: 'VALID',
+                      isBlocked: false,
+                    },
+                    {
+                      id: 'tkt-m2',
+                      attendeeName: 'Peserta Dua',
+                      attendeeGender: 'Perempuan',
+                      status: 'VALID',
+                      isBlocked: false,
+                    },
+                  ],
+                },
+              ],
+            },
+          ]),
+        },
+      };
+
+      const service = new ParticipantsExcelService(mockPrisma);
+      const preview = await service.getParticipantsData('evt-1', 'user-eo');
+
+      expect(preview.summary).toEqual({
+        totalParticipants: 2,
+        uniqueEmails: 1,
+        totalRevenue: 150000,
+      });
+
+      expect(preview.rows[0].namaPengunjung).toBe('Peserta Satu');
+      expect(preview.rows[0].emailPengunjung).toBe('satuemail@example.com');
+      expect(preview.rows[0].tanggalLahir).toBe('15/01/1995');
+      expect(preview.rows[0].phoneNumberOnly).toBe('8111111111');
+      expect(preview.rows[0].hargaPembelian).toBe(75000);
+
+      // Peserta 2 dengan email sama harus tetap terpisah & TIDAK mewarisi DOB peserta 1
+      expect(preview.rows[1].namaPengunjung).toBe('Peserta Dua');
+      expect(preview.rows[1].emailPengunjung).toBe('satuemail@example.com');
+      expect(preview.rows[1].tanggalLahir).toBe('-');
+      expect(preview.rows[1].jenisKelamin).toBe('Perempuan');
+      expect(preview.rows[1].phoneNumberOnly).toBe('8222222222');
+      expect(preview.rows[1].hargaPembelian).toBe(75000);
+    });
   });
 });

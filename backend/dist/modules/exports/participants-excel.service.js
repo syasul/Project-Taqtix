@@ -90,7 +90,7 @@ let ParticipantsExcelService = class ParticipantsExcelService {
             return 'Ditransfer';
         return 'Tiket Valid (Belum Check-In)';
     }
-    async exportParticipantsExcel(eventId, userId) {
+    async buildParticipantRows(eventId, userId) {
         const { event, organizer } = await this.verifyEventOwnership(eventId, userId);
         const [orders, customFields] = await Promise.all([
             this.prisma.order.findMany({
@@ -154,6 +154,7 @@ let ParticipantsExcelService = class ParticipantsExcelService {
                 const packageAttendees = Array.isArray(answersObj.attendees)
                     ? answersObj.attendees
                     : [];
+                const hasPackageAttendees = packageAttendees.length > 0;
                 const tickets = item.tickets || [];
                 const ticketPerPackage = Number(item.ticketCategory?.ticketPerPackage) || 1;
                 const rowCount = Math.max(tickets.length, Number(item.qty) * ticketPerPackage, 1);
@@ -168,17 +169,28 @@ let ParticipantsExcelService = class ParticipantsExcelService {
                 for (let i = 0; i < rowCount; i++) {
                     const ticket = tickets[i];
                     const attendeeInfo = packageAttendees[i] || {};
-                    const mergedAnswers = {
-                        ...answersObj,
-                        ...(attendeeInfo.customAnswers || {}),
-                    };
+                    const perAttendeeAnswers = hasPackageAttendees && packageAttendees[i]
+                        ? {
+                            ...(attendeeInfo.customAnswers || {}),
+                            ...(attendeeInfo.dob ? { dob: attendeeInfo.dob } : {}),
+                            ...(attendeeInfo.tanggalLahir
+                                ? { tanggalLahir: attendeeInfo.tanggalLahir }
+                                : {}),
+                            ...(attendeeInfo.birthDate
+                                ? { birthDate: attendeeInfo.birthDate }
+                                : {}),
+                            ...(attendeeInfo.gender
+                                ? { gender: attendeeInfo.gender }
+                                : {}),
+                        }
+                        : { ...answersObj };
                     const namaPengunjung = ticket?.attendeeName ||
                         attendeeInfo.name ||
                         item.attendeeName ||
                         ord.buyer?.email ||
                         'Pengunjung';
                     const emailPengunjung = attendeeInfo.email || item.attendeeEmail || ord.buyer?.email || '';
-                    const rawDob = this.extractCustomValue(mergedAnswers, dobFields, [
+                    const rawDob = this.extractCustomValue(perAttendeeAnswers, dobFields, [
                         'dob',
                         'tanggalLahir',
                         'tanggal_lahir',
@@ -188,7 +200,7 @@ let ParticipantsExcelService = class ParticipantsExcelService {
                     ]);
                     const rawGender = ticket?.attendeeGender ||
                         attendeeInfo.gender ||
-                        this.extractCustomValue(mergedAnswers, genderFields, [
+                        this.extractCustomValue(perAttendeeAnswers, genderFields, [
                             'gender',
                             'jenisKelamin',
                             'jenis_kelamin',
@@ -216,6 +228,23 @@ let ParticipantsExcelService = class ParticipantsExcelService {
                 }
             }
         }
+        return { event, rows };
+    }
+    async getParticipantsData(eventId, userId) {
+        const { rows } = await this.buildParticipantRows(eventId, userId);
+        const totalRevenue = rows.reduce((sum, r) => sum + r.hargaPembelian, 0);
+        const uniqueEmails = new Set(rows.map((r) => r.emailPengunjung.trim().toLowerCase()).filter(Boolean)).size;
+        return {
+            rows,
+            summary: {
+                totalParticipants: rows.length,
+                uniqueEmails,
+                totalRevenue,
+            },
+        };
+    }
+    async exportParticipantsExcel(eventId, userId) {
+        const { event, rows } = await this.buildParticipantRows(eventId, userId);
         const buffer = await (0, excel_export_helper_1.buildParticipantsWorkbookBuffer)(rows, `Pengunjung - ${event.title}`);
         const safeSlug = event.slug || eventId;
         return {

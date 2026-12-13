@@ -432,7 +432,9 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
                 for (let i = 0; i < totalTicketsToGenerate; i++) {
                     const attendeeInfo = packageAttendees[i] || {};
                     const attendeeName = attendeeInfo.name || item.attendeeName || 'Pengunjung';
-                    const attendeeGender = attendeeInfo.gender || answersObj.gender || null;
+                    const attendeeGender = attendeeInfo.gender ||
+                        (packageAttendees.length === 0 ? answersObj.gender : null) ||
+                        null;
                     const ticket = await tx.ticket.create({
                         data: {
                             orderItemId: item.id,
@@ -466,7 +468,11 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
                             },
                         },
                     });
-                    generatedTickets.push(updatedTicket);
+                    generatedTickets.push({
+                        ...updatedTicket,
+                        targetPhone: attendeeInfo.phone || item.attendeePhone || '',
+                        targetEmail: attendeeInfo.email || item.attendeeEmail || '',
+                    });
                 }
             }
             if (order.partnerId) {
@@ -495,9 +501,9 @@ let PaymentsService = PaymentsService_1 = class PaymentsService {
             }
             for (const ticket of generatedTickets) {
                 const qrUrl = `${this.configService.get('TAQTIX_BASE_URL') || 'https://api.taqtix.id'}/v1/tickets/${ticket.id}`;
-                const attendeePhone = ticket.orderItem.attendeePhone;
+                const attendeePhone = ticket.targetPhone || ticket.orderItem.attendeePhone;
                 const attendeeName = ticket.attendeeName || ticket.orderItem.attendeeName;
-                const attendeeEmail = ticket.orderItem.attendeeEmail;
+                const attendeeEmail = ticket.targetEmail || ticket.orderItem.attendeeEmail;
                 try {
                     if (attendeePhone) {
                         await this.notificationsQueue.add('send-ticket-whatsapp', {

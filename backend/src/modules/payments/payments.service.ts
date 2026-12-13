@@ -650,14 +650,17 @@ export class PaymentsService {
         const ticketPerPackage = Number(item.ticketCategory?.ticketPerPackage) || 1;
         const totalTicketsToGenerate = item.qty * ticketPerPackage;
 
-        // Ambil data detail peserta dari customFieldAnswers jika ada paket bundling
+        // Ambil data detail peserta dari customFieldAnswers jika ada paket bundling / multi-tiket
         const answersObj: any = item.customFieldAnswers || {};
         const packageAttendees: any[] = Array.isArray(answersObj.attendees) ? answersObj.attendees : [];
 
         for (let i = 0; i < totalTicketsToGenerate; i++) {
           const attendeeInfo = packageAttendees[i] || {};
           const attendeeName = attendeeInfo.name || item.attendeeName || 'Pengunjung';
-          const attendeeGender = attendeeInfo.gender || answersObj.gender || null;
+          const attendeeGender =
+            attendeeInfo.gender ||
+            (packageAttendees.length === 0 ? answersObj.gender : null) ||
+            null;
 
           const ticket = await tx.ticket.create({
             data: {
@@ -700,7 +703,11 @@ export class PaymentsService {
             },
           });
 
-          generatedTickets.push(updatedTicket);
+          generatedTickets.push({
+            ...updatedTicket,
+            targetPhone: attendeeInfo.phone || item.attendeePhone || '',
+            targetEmail: attendeeInfo.email || item.attendeeEmail || '',
+          });
         }
       }
 
@@ -737,9 +744,9 @@ export class PaymentsService {
       // Pemicuan pengiriman e-ticket asinkron via BullMQ
       for (const ticket of generatedTickets) {
         const qrUrl = `${this.configService.get<string>('TAQTIX_BASE_URL') || 'https://api.taqtix.id'}/v1/tickets/${ticket.id}`;
-        const attendeePhone = ticket.orderItem.attendeePhone;
+        const attendeePhone = ticket.targetPhone || ticket.orderItem.attendeePhone;
         const attendeeName = ticket.attendeeName || ticket.orderItem.attendeeName;
-        const attendeeEmail = ticket.orderItem.attendeeEmail;
+        const attendeeEmail = ticket.targetEmail || ticket.orderItem.attendeeEmail;
 
         try {
           // Job WhatsApp

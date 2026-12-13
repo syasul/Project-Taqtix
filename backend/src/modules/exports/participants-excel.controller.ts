@@ -33,6 +33,22 @@ export class ParticipantsExcelController {
     return res.status(HttpStatus.OK).send(result.buffer);
   }
 
+  @Get('events/:id/export/participants-data')
+  @ApiOperation({
+    summary:
+      'Mengambil data pengunjung lengkap per tiket/peserta dalam JSON (termasuk jika 1 email membeli lebih dari 1 tiket)',
+  })
+  async getParticipantsData(
+    @Param('id') eventId: string,
+    @CurrentUser('id') userId: string,
+  ) {
+    const data = await this.participantsExcelService.getParticipantsData(
+      eventId,
+      userId,
+    );
+    return { success: true, data };
+  }
+
   @Get('events/:id/export/participants-excel')
   @ApiOperation({
     summary:

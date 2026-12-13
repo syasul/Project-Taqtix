@@ -2005,9 +2005,20 @@ function CheckoutContent() {
 
                 {/* Field: Email */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 block">
-                    Email <span className="text-rose-500 font-bold">*</span>
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      Email <span className="text-rose-500 font-bold">*</span>
+                    </label>
+                    {!att.sameAsBuyer && buyer.email.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => handleAttendeeFieldChange(idx, 'email', buyer.email.trim())}
+                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                      >
+                        Gunakan email pemesan
+                      </button>
+                    )}
+                  </div>
                   <Input
                     type="email"
                     value={att.email}

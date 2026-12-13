@@ -66,9 +66,22 @@ let OrdersService = OrdersService_1 = class OrdersService {
         if (event.customFormFields && event.customFormFields.length > 0) {
             for (const field of event.customFormFields) {
                 const orderAns = dto.customFieldAnswers?.[field.id];
-                const itemAnswers = dto.items
-                    .map((it) => it.customFieldAnswers?.[field.id])
-                    .filter((a) => a !== undefined && a !== null && a !== '');
+                const perAttendeeAnswers = [];
+                for (const it of dto.items) {
+                    const cfAns = (it.customFieldAnswers || {});
+                    if (cfAns[field.id] !== undefined) {
+                        perAttendeeAnswers.push(cfAns[field.id]);
+                    }
+                    if (Array.isArray(cfAns.attendees)) {
+                        for (const att of cfAns.attendees) {
+                            const attVal = att?.customAnswers?.[field.id];
+                            if (attVal !== undefined) {
+                                perAttendeeAnswers.push(attVal);
+                            }
+                        }
+                    }
+                }
+                const itemAnswers = perAttendeeAnswers.filter((a) => a !== undefined && a !== null && a !== '');
                 if (field.required) {
                     const hasOrderAns = orderAns !== undefined && orderAns !== null && orderAns !== '';
                     const hasItemAns = itemAnswers.length > 0;
@@ -78,6 +91,21 @@ let OrdersService = OrdersService_1 = class OrdersService {
                             message: `Formulir "${field.label}" wajib diisi.`,
                             field: field.label,
                         });
+                    }
+                    for (const it of dto.items) {
+                        const cfAns = (it.customFieldAnswers || {});
+                        if (Array.isArray(cfAns.attendees)) {
+                            for (const att of cfAns.attendees) {
+                                const val = att?.customAnswers?.[field.id];
+                                if (val === undefined || val === null || String(val).trim() === '') {
+                                    throw new common_1.BadRequestException({
+                                        code: 'VALIDATION_ERROR',
+                                        message: `Formulir "${field.label}" wajib diisi untuk setiap peserta.`,
+                                        field: field.label,
+                                    });
+                                }
+                            }
+                        }
                     }
                 }
                 if (field.fieldType === 'dropdown' &&
@@ -108,15 +136,23 @@ let OrdersService = OrdersService_1 = class OrdersService {
                     where: { id: authenticatedUserId },
                 });
             }
+            const normalizedBuyerEmail = dto.buyerEmail.trim().toLowerCase();
             if (!buyer) {
                 buyer = await tx.user.findUnique({
-                    where: { email: dto.buyerEmail },
+                    where: { email: dto.buyerEmail.trim() },
+                });
+            }
+            if (!buyer && typeof tx.user.findFirst === 'function') {
+                buyer = await tx.user.findFirst({
+                    where: {
+                        email: { equals: normalizedBuyerEmail, mode: 'insensitive' },
+                    },
                 });
             }
             if (!buyer) {
                 buyer = await tx.user.create({
                     data: {
-                        email: dto.buyerEmail,
+                        email: normalizedBuyerEmail,
                         passwordHash: '',
                         role: 'buyer',
                     },

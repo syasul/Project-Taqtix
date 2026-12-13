@@ -112,14 +112,7 @@ export class ParticipantsExcelService {
     return 'Tiket Valid (Belum Check-In)';
   }
 
-  /**
-   * Export data pengunjung/peserta lengkap dalam format Excel (.xlsx)
-   * termasuk nomor telepon terpisah, detail faktur, booking ID, penjual, dan harga pembelian per user.
-   */
-  async exportParticipantsExcel(
-    eventId: string,
-    userId: string,
-  ): Promise<ExcelExportResult> {
+  private async buildParticipantRows(eventId: string, userId: string) {
     const { event, organizer } = await this.verifyEventOwnership(
       eventId,
       userId,
@@ -208,6 +201,7 @@ export class ParticipantsExcelService {
         const packageAttendees: any[] = Array.isArray(answersObj.attendees)
           ? answersObj.attendees
           : [];
+        const hasPackageAttendees = packageAttendees.length > 0;
 
         const tickets = item.tickets || [];
         const ticketPerPackage =
@@ -232,10 +226,25 @@ export class ParticipantsExcelService {
         for (let i = 0; i < rowCount; i++) {
           const ticket = tickets[i];
           const attendeeInfo = packageAttendees[i] || {};
-          const mergedAnswers: Record<string, any> = {
-            ...answersObj,
-            ...(attendeeInfo.customAnswers || {}),
-          };
+
+          // Isolasi jawaban custom per tiket saat array `attendees` tersedia agar peserta ke-2+
+          // tidak mewarisi tanggal lahir/gender/custom field milik peserta ke-1 secara keliru.
+          const perAttendeeAnswers: Record<string, any> =
+            hasPackageAttendees && packageAttendees[i]
+              ? {
+                  ...(attendeeInfo.customAnswers || {}),
+                  ...(attendeeInfo.dob ? { dob: attendeeInfo.dob } : {}),
+                  ...(attendeeInfo.tanggalLahir
+                    ? { tanggalLahir: attendeeInfo.tanggalLahir }
+                    : {}),
+                  ...(attendeeInfo.birthDate
+                    ? { birthDate: attendeeInfo.birthDate }
+                    : {}),
+                  ...(attendeeInfo.gender
+                    ? { gender: attendeeInfo.gender }
+                    : {}),
+                }
+              : { ...answersObj };
 
           const namaPengunjung =
             ticket?.attendeeName ||
@@ -247,7 +256,7 @@ export class ParticipantsExcelService {
           const emailPengunjung =
             attendeeInfo.email || item.attendeeEmail || ord.buyer?.email || '';
 
-          const rawDob = this.extractCustomValue(mergedAnswers, dobFields, [
+          const rawDob = this.extractCustomValue(perAttendeeAnswers, dobFields, [
             'dob',
             'tanggalLahir',
             'tanggal_lahir',
@@ -259,7 +268,7 @@ export class ParticipantsExcelService {
           const rawGender =
             ticket?.attendeeGender ||
             attendeeInfo.gender ||
-            this.extractCustomValue(mergedAnswers, genderFields, [
+            this.extractCustomValue(perAttendeeAnswers, genderFields, [
               'gender',
               'jenisKelamin',
               'jenis_kelamin',
@@ -291,6 +300,39 @@ export class ParticipantsExcelService {
         }
       }
     }
+
+    return { event, rows };
+  }
+
+  /**
+   * Mengambil data pengunjung per tiket dalam format JSON untuk ditampilkan di dashboard EO.
+   */
+  async getParticipantsData(eventId: string, userId: string) {
+    const { rows } = await this.buildParticipantRows(eventId, userId);
+    const totalRevenue = rows.reduce((sum, r) => sum + r.hargaPembelian, 0);
+    const uniqueEmails = new Set(
+      rows.map((r) => r.emailPengunjung.trim().toLowerCase()).filter(Boolean),
+    ).size;
+
+    return {
+      rows,
+      summary: {
+        totalParticipants: rows.length,
+        uniqueEmails,
+        totalRevenue,
+      },
+    };
+  }
+
+  /**
+   * Export data pengunjung/peserta lengkap dalam format Excel (.xlsx)
+   * termasuk nomor telepon terpisah, detail faktur, booking ID, penjual, dan harga pembelian per user.
+   */
+  async exportParticipantsExcel(
+    eventId: string,
+    userId: string,
+  ): Promise<ExcelExportResult> {
+    const { event, rows } = await this.buildParticipantRows(eventId, userId);
 
     const buffer = await buildParticipantsWorkbookBuffer(
       rows,

@@ -1,4 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { ParticipantExcelRow } from './excel-export.helper';
 export interface ExcelExportResult {
     filename: string;
     buffer: Buffer;
@@ -12,6 +13,15 @@ export declare class ParticipantsExcelService {
     private extractCustomValue;
     private formatBirthDate;
     private formatTicketActionStatus;
+    private buildParticipantRows;
+    getParticipantsData(eventId: string, userId: string): Promise<{
+        rows: ParticipantExcelRow[];
+        summary: {
+            totalParticipants: number;
+            uniqueEmails: number;
+            totalRevenue: number;
+        };
+    }>;
     exportParticipantsExcel(eventId: string, userId: string): Promise<ExcelExportResult>;
     exportOrdersExcel(eventId: string, userId: string): Promise<ExcelExportResult>;
     exportAttendanceExcel(eventId: string, userId: string): Promise<ExcelExportResult>;

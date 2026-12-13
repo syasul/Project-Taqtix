@@ -28,6 +28,10 @@ let ParticipantsExcelController = class ParticipantsExcelController {
         res.setHeader('Content-Disposition', `attachment; filename="${result.filename}"`);
         return res.status(common_1.HttpStatus.OK).send(result.buffer);
     }
+    async getParticipantsData(eventId, userId) {
+        const data = await this.participantsExcelService.getParticipantsData(eventId, userId);
+        return { success: true, data };
+    }
     async exportParticipantsExcel(eventId, userId, res) {
         const result = await this.participantsExcelService.exportParticipantsExcel(eventId, userId);
         return this.sendExcelResponse(result, res);
@@ -50,6 +54,17 @@ let ParticipantsExcelController = class ParticipantsExcelController {
     }
 };
 exports.ParticipantsExcelController = ParticipantsExcelController;
+__decorate([
+    (0, common_1.Get)('events/:id/export/participants-data'),
+    (0, swagger_1.ApiOperation)({
+        summary: 'Mengambil data pengunjung lengkap per tiket/peserta dalam JSON (termasuk jika 1 email membeli lebih dari 1 tiket)',
+    }),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, current_user_decorator_1.CurrentUser)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:returntype", Promise)
+], ParticipantsExcelController.prototype, "getParticipantsData", null);
 __decorate([
     (0, common_1.Get)('events/:id/export/participants-excel'),
     (0, swagger_1.ApiOperation)({

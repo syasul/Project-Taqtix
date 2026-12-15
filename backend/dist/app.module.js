@@ -46,6 +46,7 @@ const system_settings_module_1 = require("./modules/system-settings/system-setti
 const banners_module_1 = require("./modules/banners/banners.module");
 const seats_module_1 = require("./modules/seats/seats.module");
 const organizers_module_1 = require("./modules/organizers/organizers.module");
+const hermes_module_1 = require("./modules/hermes/hermes.module");
 const throttler_1 = require("@nestjs/throttler");
 const jwt_auth_guard_1 = require("./common/guards/jwt-auth.guard");
 const roles_guard_1 = require("./common/guards/roles.guard");
@@ -151,6 +152,7 @@ exports.AppModule = AppModule = __decorate([
             banners_module_1.BannersModule,
             seats_module_1.SeatsModule,
             organizers_module_1.OrganizersModule,
+            hermes_module_1.HermesModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [

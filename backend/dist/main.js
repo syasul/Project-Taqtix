@@ -126,9 +126,15 @@ async function bootstrap() {
     app.useGlobalInterceptors(new response_interceptor_1.ResponseInterceptor());
     const config = new swagger_1.DocumentBuilder()
         .setTitle('TAQtix REST API')
-        .setDescription('Dokumentasi API Core Engine Ticketing & Afiliasi TAQtix')
+        .setDescription('Dokumentasi API Core Engine Ticketing, Afiliasi & Integrasi Hermes TAQtix')
         .setVersion('1.0')
         .addBearerAuth()
+        .addApiKey({
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-Hermes-Api-Key',
+        description: 'Kredensial read-only untuk Hermes Chief of AI',
+    }, 'hermes-api-key')
         .build();
     const document = swagger_1.SwaggerModule.createDocument(app, config);
     swagger_1.SwaggerModule.setup('docs', app, document);

@@ -117,9 +117,18 @@ async function bootstrap() {
   // 6. Setup Swagger Auto-Documentation
   const config = new DocumentBuilder()
     .setTitle('TAQtix REST API')
-    .setDescription('Dokumentasi API Core Engine Ticketing & Afiliasi TAQtix')
+    .setDescription('Dokumentasi API Core Engine Ticketing, Afiliasi & Integrasi Hermes TAQtix')
     .setVersion('1.0')
     .addBearerAuth()
+    .addApiKey(
+      {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-Hermes-Api-Key',
+        description: 'Kredensial read-only untuk Hermes Chief of AI',
+      },
+      'hermes-api-key',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

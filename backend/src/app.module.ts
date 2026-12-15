@@ -37,6 +37,7 @@ import { SystemSettingsModule } from './modules/system-settings/system-settings.
 import { BannersModule } from './modules/banners/banners.module';
 import { SeatsModule } from './modules/seats/seats.module';
 import { OrganizersModule } from './modules/organizers/organizers.module';
+import { HermesModule } from './modules/hermes/hermes.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
@@ -146,6 +147,7 @@ import { IdempotencyInterceptor } from './common/interceptors/idempotency.interc
     BannersModule,
     SeatsModule,
     OrganizersModule,
+    HermesModule,
   ],
   controllers: [AppController],
   providers: [

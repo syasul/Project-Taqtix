@@ -75,6 +75,7 @@ export class TaqtixMiddlewareClient {
             'http://localhost:3001/v1');
         this.apiKey = (config?.apiKey ??
             process.env.TAQTIX_HERMES_API_KEY ??
+            process.env.TAQTIX_API_KEY ??
             '').trim();
         this.timeoutMs = Number(config?.timeoutMs ?? process.env.TAQTIX_HTTP_TIMEOUT_MS ?? 15000);
         this.fetchImpl = config?.fetchImpl ?? fetch;
@@ -114,6 +115,7 @@ export class TaqtixMiddlewareClient {
                 method: 'GET',
                 headers: {
                     Accept: 'application/json',
+                    Authorization: `Bearer ${this.apiKey}`,
                     'X-Hermes-Api-Key': this.apiKey,
                     'X-Request-Id': requestId,
                     'User-Agent': 'taqtix-mcp/1.0.0',
